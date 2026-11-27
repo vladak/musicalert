@@ -31,7 +31,7 @@ card 3: UACDemoV10 [UACDemoV1.0], device 0: USB Audio [USB Audio]
       -e 's/^defaults.ctl.card 0/defaults.ctl.card 3/' \
       -e 's/^defaults.pcm.card 0/defaults.pcm.card 3/'
 ```
-- copy some MP3 files (with `.mp3` suffix) to `/srv/weather/`
+- copy some MP3 files (with `.mp3` suffix) to `/srv/musicalert/`
 - create configuration in `musicalert.ini` like so:
 ```
 [global]
@@ -58,7 +58,7 @@ end_hr = 20
 - test the alert in Grafana (it should start playing the MP3 file)
   - run:
   ```
-  cd /srv/weather
+  cd /srv/musicalert
   . ./env/bin/activate
   ./musicalert.py -l debug
   ```
@@ -66,7 +66,7 @@ end_hr = 20
   - a mp3 should be played
 - install the service
 ```
-  sudo cp /srv/weather/musicalert.service /etc/systemd/system/
+  sudo cp /srv/musicalert/musicalert.service /etc/systemd/system/
   sudo systemctl enable musicalert
   sudo systemctl daemon-reload
   sudo systemctl start musicalert
