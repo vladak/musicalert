@@ -1,3 +1,5 @@
+[![Python checks](https://github.com/vladak/musicalert/actions/workflows/python-checks.yml/badge.svg)](https://github.com/vladak/musicalert/actions/workflows/python-checks.yml)
+
 # Music alert
 
 The goal is to play a sound when Grafana produces an alert that matches certain criteria,
