@@ -6,6 +6,7 @@ This works for both Webhook and MQTT notifications.
 
 import logging
 import re
+from typing import Dict
 
 
 class GrafanaPayloadException(Exception):
@@ -14,7 +15,7 @@ class GrafanaPayloadException(Exception):
     """
 
 
-def handle_grafana_payload(payload, mp3match, play_queue):
+def handle_grafana_payload(payload: Dict, mp3match: Dict, play_queue) -> bool:
     """
     Alerting payload handling. Expects Grafana alert payload (JSON).
     :return True if at least one file was enqueued for playing, False otherwise.
@@ -42,7 +43,7 @@ def handle_grafana_payload(payload, mp3match, play_queue):
     return queued
 
 
-def handle_grafana_alert(alert, mp3match, play_queue):
+def handle_grafana_alert(alert: Dict, mp3match: Dict, play_queue):
     """
     Handle single Grafana alert.
     :return True if the file was enqueued for playing, False otherwise.
@@ -58,9 +59,13 @@ def handle_grafana_alert(alert, mp3match, play_queue):
         logger.debug(f'status not "firing" in the alert payload: {alert}')
         return False
 
-    alert_name = alert.get("labels").get("alertname")
+    labels = alert.get("labels")
+    if labels is None:
+        raise GrafanaPayloadException(f"No 'labels' in alert: {alert}")
+
+    alert_name = labels.get("alertname")
     if alert_name is None:
-        raise GrafanaPayloadException(f"No 'alert_name' in alert: {alert}")
+        raise GrafanaPayloadException(f"No 'alert_name' labels in alert: {alert}")
 
     # It should be possible to speed this up by constructing maps of alert name
     # to file and to value (if any), however for now this is good as not many entries
