@@ -2,9 +2,15 @@
 
 # Music alert
 
+## Install
+
+### Linux
+
+Clone the repository to `/srv/musicalert/`.
+
 ## Configuration
 
-- copy some MP3 files (with `.mp3` suffix) to `/srv/musicalert/`
+- copy some MP3 files (with `.mp3` suffix) to `/srv/musicalert/` (on Linux)
 - create configuration in `musicalert.ini` like so:
 ```
 [global]
@@ -29,7 +35,7 @@ start_hr = 10
 end_hr = 20
 ```
 
-## Install
+## Setup
 
 ### Linux
 
