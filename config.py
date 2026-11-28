@@ -51,7 +51,7 @@ def load_mp3_config(config: Dict, config_file: str) -> Dict:
     return config[mp3config_section_name]
 
 
-def load_hr_config(config: Dict) -> Tuple:
+def load_hr_config(config: Dict) -> Tuple[int, int]:
     """
     Load start and end hour from configuration file or return defaults.
     :param config: dictionary representing loaded configuration file
