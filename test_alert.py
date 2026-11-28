@@ -11,10 +11,12 @@ from unittest.mock import Mock
 import pytest
 import tomli
 
-from musicalert import (
-    GrafanaAlertHandler,
+from grafana_alert import (
     GrafanaPayloadException,
     handle_grafana_payload,
+)
+from musicalert import (
+    GrafanaAlertHandler,
     load_mp3_config,
 )
 
