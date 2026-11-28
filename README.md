@@ -73,4 +73,7 @@ end_hr = 20
   systemctl status musicalert
 ```
 
+## Lessons learned
+
+- [`audioio`](https://docs.circuitpython.org/en/latest/shared-bindings/audioio/index.html) is not available on some boards, including ESP32-S3. Better check such module before soldering.
 
