@@ -41,7 +41,11 @@ jobs:
       - name: Run isort in check mode
         run: |
           pip install isort
-          isort **.py  --check --diff
+          isort **.py --check --diff
+      - name: Run mypy
+        run: |
+          pip install mypy
+          mypy **.py
       - name: Run pytest
         run: |
           pytest
