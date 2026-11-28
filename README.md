@@ -2,6 +2,39 @@
 
 # Music alert
 
+## Configuration
+
+- copy some MP3 files (with `.mp3` suffix) to `/srv/musicalert/`
+- create configuration in `musicalert.ini` like so:
+```
+[global]
+# allows to override the --loglevel command line option
+loglevel = debug
+
+[mp3match]
+# Rules to match mp3 files to play. The key is the file name,
+# the value is either a string to exact match the alert name
+# or a list to exact match the alert name and regexp match the
+# 'valueString' value in the alert. This is handy to have different
+# files matching the same alert name but different payload. 
+#
+# All the files in this section have to readable.
+"foo.mp3" = "Foo foo"
+"Bar.mp3" = ["Bar bar", ".*Bar.*"] 
+
+# This section is optional, the defaults are 8 and 23.
+# The mp3 file will not be played outside of this range.
+[start_end]
+start_hr = 10
+end_hr = 20
+```
+
+## Install
+
+### Linux
+
+This is specifically meant for Raspberry Pi running Raspbian.
+
 The goal is to play a sound when Grafana produces an alert that matches certain criteria,
 e.g. when the CO2 metric rises above given level (time to open a window).
 
@@ -30,30 +63,6 @@ card 3: UACDemoV10 [UACDemoV1.0], device 0: USB Audio [USB Audio]
   sudo sed -i /usr/share/alsa/alsa.conf \
       -e 's/^defaults.ctl.card 0/defaults.ctl.card 3/' \
       -e 's/^defaults.pcm.card 0/defaults.pcm.card 3/'
-```
-- copy some MP3 files (with `.mp3` suffix) to `/srv/musicalert/`
-- create configuration in `musicalert.ini` like so:
-```
-[global]
-# allows to override the --loglevel command line option
-loglevel = debug
-
-[mp3match]
-# Rules to match mp3 files to play. The key is the file name,
-# the value is either a string to exact match the alert name
-# or a list to exact match the alert name and regexp match the
-# 'valueString' value in the alert. This is handy to have different
-# files matching the same alert name but different payload. 
-#
-# All the files in this section have to readable.
-"foo.mp3" = "Foo foo"
-"Bar.mp3" = ["Bar bar", ".*Bar.*"] 
-
-# This section is optional, the defaults are 8 and 23.
-# The mp3 file will not be played outside of this range.
-[start_end]
-start_hr = 10
-end_hr = 20
 ```
 - test the alert in Grafana (it should start playing the MP3 file)
   - run:
