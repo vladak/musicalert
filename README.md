@@ -2,6 +2,8 @@
 
 # Music alert
 
+Simple Python code to handle Grafana alert payloads and play mp3 based on the alert payload and configuration.
+
 ## Install
 
 ### Linux
