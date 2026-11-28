@@ -4,8 +4,8 @@ utility functions for parsing and handling Grafana alerts
 This works for both Webhook and MQTT notifications.
 """
 
-import re
 import logging
+import re
 
 
 class GrafanaPayloadException(Exception):
