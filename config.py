@@ -27,8 +27,10 @@ def load_mp3_config(config: Dict, config_file: str) -> Dict:
             f"the {mp3config_section_name} section"
         )
 
+    #
     # Check that all mp3 files in the configuration are readable.
-    # Of course, this is TOCTOU. play_mp3() will recheck.
+    # Of course, this is TOCTOU.
+    #
     mp3suffix = ".mp3"
     for file, _ in config[mp3config_section_name].items():
         logger.debug(f"Checking file '{file}'")
