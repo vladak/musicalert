@@ -1,7 +1,4 @@
 Adafruit-Blinka
-pytest
-black
-grafana-client
 tomli
 adafruit-circuitpython-minimqtt
 toml
