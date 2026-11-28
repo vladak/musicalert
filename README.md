@@ -13,7 +13,7 @@ Clone the repository to `/srv/musicalert/`.
 ## Configuration
 
 - copy some MP3 files (with `.mp3` suffix) to `/srv/musicalert/` (on Linux)
-- create configuration in `musicalert.ini` like so:
+- create configuration in `alert.toml` like so:
 ```
 [global]
 # allows to override the --loglevel command line option
