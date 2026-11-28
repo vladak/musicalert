@@ -6,6 +6,7 @@ This works for both Webhook and MQTT notifications.
 
 import logging
 import re
+from queue import Queue
 from typing import Dict
 
 
@@ -15,7 +16,7 @@ class GrafanaPayloadException(Exception):
     """
 
 
-def handle_grafana_payload(payload: Dict, mp3match: Dict, play_queue) -> bool:
+def handle_grafana_payload(payload: Dict, mp3match: Dict, play_queue: Queue) -> bool:
     """
     Alerting payload handling. Expects Grafana alert payload (JSON).
     :return True if at least one file was enqueued for playing, False otherwise.
@@ -43,7 +44,7 @@ def handle_grafana_payload(payload: Dict, mp3match: Dict, play_queue) -> bool:
     return queued
 
 
-def handle_grafana_alert(alert: Dict, mp3match: Dict, play_queue):
+def handle_grafana_alert(alert: Dict, mp3match: Dict, play_queue: Queue) -> bool:
     """
     Handle single Grafana alert.
     :return True if the file was enqueued for playing, False otherwise.
