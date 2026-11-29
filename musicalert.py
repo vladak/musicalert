@@ -26,7 +26,7 @@ from logutil import LogLevelAction, get_log_level
 from mqtt import mqtt_setup
 
 
-def play_mp3(play_queue: Queue, timeout=30, mpg123="mpg123"):
+def play_mp3(play_queue: Queue, timeout: int = 30, mpg123: str = "mpg123"):
     """
     Worker to play files in the play_queue via mpg123.
     """
