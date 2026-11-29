@@ -182,6 +182,9 @@ def test_time_check():
     now = datetime.datetime(year=2023, month=8, day=25, hour=8, minute=44)
     assert do_not_disturb(now, start_hr, end_hr)
 
+    # negative test 3
+    assert not do_not_disturb(now, None, None)
+
 
 def test_config_load():
     """

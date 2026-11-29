@@ -10,15 +10,16 @@ import argparse
 import json
 import logging
 import os
-import queue
 import socket
 import subprocess
 import sys
 import threading
 from datetime import date, datetime, time
 from pprint import pformat
+from queue import Queue
 from shutil import which
 from subprocess import TimeoutExpired
+from typing import Optional
 
 import adafruit_minimqtt.adafruit_minimqtt as MQTT
 import tomli
@@ -32,12 +33,15 @@ from logutil import LogLevelAction, get_log_level
 from mqtt import mqtt_setup
 
 
-def do_not_disturb(now, start_hr, end_hr):
+def do_not_disturb(now, start_hr: Optional[int], end_hr: Optional[int]):
     """
     :param now: datetime instance of current time
     :return: whether alerting should be performed, w.r.t. time allowed
     """
     logger = logging.getLogger()
+
+    if start_hr is None or end_hr is None:
+        return False
 
     date_today = date(now.year, now.month, now.day)
     start_time = datetime.combine(date_today, time(hour=start_hr))
@@ -51,7 +55,7 @@ def do_not_disturb(now, start_hr, end_hr):
 
 
 # pylint: disable=unused-argument
-def on_message(mqtt, topic, msg) -> None:
+def on_message(mqtt, topic: str, msg) -> None:
     """
     Parse JSON message, enqueue mp3 if there is a match.
     """
@@ -86,7 +90,7 @@ def on_message(mqtt, topic, msg) -> None:
         return
 
 
-def play_mp3(play_queue, timeout=30, mpg123="mpg123"):
+def play_mp3(play_queue: Queue, timeout=30, mpg123="mpg123"):
     """
     Worker to play files in the play_queue via mpg123.
     """
@@ -223,7 +227,7 @@ def main():
     start_hr, end_hr = load_hr_config(config)
     logger.debug(f"Using range: [{start_hr}, {end_hr}] hours")
 
-    play_queue = queue.Queue()
+    play_queue = Queue()
 
     threading.Thread(
         target=play_mp3, args=(play_queue, args.timeout, args.mpg123), daemon=True

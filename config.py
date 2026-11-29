@@ -3,7 +3,7 @@ Configuration parsing and handling
 """
 
 import logging
-from typing import Dict, Tuple
+from typing import Dict, Optional, Tuple
 
 
 class ConfigException(Exception):
@@ -51,17 +51,17 @@ def load_mp3_config(config: Dict, config_file: str) -> Dict:
     return config[mp3config_section_name]
 
 
-def load_hr_config(config: Dict) -> Tuple[int, int]:
+def load_hr_config(config: Dict) -> Tuple[Optional[int], Optional[int]]:
     """
-    Load start and end hour from configuration file or return defaults.
+    Load start and end hour from configuration file or return None, None.
     :param config: dictionary representing loaded configuration file
     :return: tuple of start and end hour
     """
 
     logger = logging.getLogger()
 
-    start_hr = 8
-    end_hr = 23
+    start_hr = None
+    end_hr = None
 
     section_name = "start_end"
     if section_name in config.keys():
