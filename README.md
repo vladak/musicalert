@@ -30,8 +30,7 @@ loglevel = debug
 "foo.mp3" = "Foo foo"
 "Bar.mp3" = ["Bar bar", ".*Bar.*"] 
 
-# This section is optional, the defaults are 8 and 23.
-# The mp3 file will not be played outside of this range.
+# If present, mp3 files will not be played outside of this range.
 [start_end]
 start_hr = 10
 end_hr = 20
