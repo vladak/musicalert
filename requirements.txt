@@ -1,5 +1,6 @@
 Adafruit-Blinka
 tomli
 adafruit-circuitpython-minimqtt
+adafruit-circuitpython-logging
 toml
 pytest

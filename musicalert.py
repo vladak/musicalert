@@ -11,15 +11,16 @@ import json
 import logging
 import os
 import queue
+import socket
 import subprocess
 import sys
 import threading
 from datetime import date, datetime, time
-from http.server import BaseHTTPRequestHandler, HTTPServer
 from pprint import pformat
 from shutil import which
 from subprocess import TimeoutExpired
 
+import adafruit_minimqtt.adafruit_minimqtt as MQTT
 import tomli
 
 from config import ConfigException, load_hr_config, load_mp3_config
@@ -28,96 +29,61 @@ from grafana_alert import (
     handle_grafana_payload,
 )
 from logutil import LogLevelAction, get_log_level
+from mqtt import mqtt_setup
 
 
-class GrafanaAlertHandler(BaseHTTPRequestHandler):
+def do_not_disturb(now, start_hr, end_hr):
     """
-    This class is meant to handle POST requests from Grafana,
-    specifically requests to alert.
+    :param now: datetime instance of current time
+    :return: whether alerting should be performed, w.r.t. time allowed
     """
+    logger = logging.getLogger()
 
-    def _set_response(self, http_code):
-        """
-        :param http_code: HTTP response code
-        """
-        self.send_response(http_code)
-        self.send_header("Content-type", "text/plain")
-        self.end_headers()
+    date_today = date(now.year, now.month, now.day)
+    start_time = datetime.combine(date_today, time(hour=start_hr))
+    end_time = datetime.combine(date_today, time(hour=end_hr))
 
-    def do_not_disturb(self, now):
-        """
-        :param now: datetime instance of current time
-        :return: whether alerting should be performed, w.r.t. time allowed
-        """
-        logger = logging.getLogger()
+    if now < start_time or now > end_time:
+        logger.debug("do not disturb is in effect")
+        return True
 
-        date_today = date(now.year, now.month, now.day)
-        start_time = datetime.combine(date_today, time(hour=self.server.start_hr))
-        end_time = datetime.combine(date_today, time(hour=self.server.end_hr))
+    return False
 
-        if now < start_time or now > end_time:
-            logger.debug("do not disturb is in effect")
-            return True
 
-        return False
+# pylint: disable=unused-argument
+def on_message(mqtt, topic, msg) -> None:
+    """
+    Parse JSON message, enqueue mp3 if there is a match.
+    """
+    logger = logging.getLogger()
 
-    # pylint: disable=invalid-name
-    def do_POST(self):
-        """
-        Handle POST request. In theory requests not matching the expected
-        criteria should return "bad request" or such however to keep Grafana
-        happy it always returns success.
-        """
-        logger = logging.getLogger()
+    user_data = mqtt.user_data
 
-        if not self.headers.get("User-Agent") == "Grafana":
-            logger.info("Not a Grafana POST request, ignoring")
-            self._set_response(400)
-            return
+    now = datetime.now()
+    if do_not_disturb(now, user_data.start_hr, user_data.end_hr):
+        logger.info(
+            f"Request received outside of open time window "
+            f"({user_data.start_hr}, {user_data.end_hr}), ignoring"
+        )
+        return
 
-        now = datetime.now()
-        if self.do_not_disturb(now):
-            logger.info(
-                f"Request received outside of open time window "
-                f"({self.server.start_hr}, {self.server.end_hr}), ignoring"
-            )
-            self._set_response(200)
-            return
+    data_utf8 = msg.decode("utf-8")
+    try:
+        payload = json.loads(data_utf8)
+        logger.debug(f"got payload: {pformat(payload)}")
+    except json.JSONDecodeError as exc:
+        logger.error(f"failed to parse JSON from payload data: {data_utf8}: {exc}")
+        return
 
-        content_length = int(self.headers["Content-Length"])
-        if content_length == 0:
-            logger.info("Empty content, ignoring")
-            self._set_response(400)
-            return
-
-        post_data = self.rfile.read(content_length)
-        if post_data is None:
-            logger.info("Empty data, ignoring")
-            self._set_response(400)
-            return
-
-        data_utf8 = post_data.decode("utf-8")
-        try:
-            payload = json.loads(data_utf8)
-            logger.debug(f"got payload: {pformat(payload)}")
-        except json.JSONDecodeError as exc:
-            logger.error(f"failed to parse JSON from payload data: {data_utf8}: {exc}")
-            self._set_response(400)
-            return
-
-        try:
-            handle_grafana_payload(
-                payload,
-                self.server.mp3match,
-                self.server.play_queue,
-            )
-        except GrafanaPayloadException as e:
-            logger.error(e)
-            self._set_response(400)
-            return
-
-        self._set_response(200)
-        self.wfile.write(f"POST request for {self.path}".encode("utf-8"))
+    try:
+        handle_grafana_payload(
+            payload,
+            user_data.mp3match,
+            user_data.play_queue,
+        )
+    except GrafanaPayloadException as e:
+        logger.error(e)
+        return
 
 
 def play_mp3(play_queue, timeout=30, mpg123="mpg123"):
@@ -146,62 +112,28 @@ def play_mp3(play_queue, timeout=30, mpg123="mpg123"):
         play_queue.task_done()
 
 
-class GrafanaAlertHttpServer(HTTPServer):
-    """
-    Wrapper class to store parameters used by GrafanaAlertHandler.
-    """
-
-    # pylint: disable=too-many-arguments,too-many-positional-arguments
-    def __init__(
-        self,
-        server_address,
-        mp3match,
-        range_hr,
-        play_queue,
-        handler_class=GrafanaAlertHandler,
-    ):
-        super().__init__(server_address, handler_class)
-        self.mp3match = mp3match
-        start_hr, end_hr = range_hr
-        self.start_hr = start_hr
-        self.end_hr = end_hr
-        self.play_queue = play_queue
-
-
-def run_server(port, mp3match, range_hr, play_queue):
-    """
-    Start HTTP server, will not return unless interrupted.
-    """
-    logger = logging.getLogger()
-
-    server_address = ("localhost", port)
-    httpd = GrafanaAlertHttpServer(server_address, mp3match, range_hr, play_queue)
-    logger.info(f"Starting HTTP server on port {port}...")
-
-    try:
-        httpd.serve_forever()
-    except KeyboardInterrupt:
-        pass
-
-    httpd.server_close()
-    logger.info("Stopping HTTP server...")
-
-
 def parse_args():
     """
     Parse command line arguments
     """
 
     parser = argparse.ArgumentParser(
-        description="Play a mp3 when Grafana Alert is received via POST req",
+        description="Play a mp3 when Grafana Alert is received via MQTT message",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
+    parser.add_argument(
+        "-b",
+        "--broker",
+        default="localhost",
+        type=str,
+        help="MQTT broker hostname/address",
     )
     parser.add_argument(
         "-p",
         "--port",
-        default=8333,
+        default=1883,
         type=int,
-        help="port to listen on for HTTP requests",
+        help="MQTT broker port",
     )
     parser.add_argument(
         "-l",
@@ -222,6 +154,11 @@ def parse_args():
         default=30,
     )
     parser.add_argument(
+        "-T",
+        "--topic",
+        help="MQTT topic to subscribe to",
+    )
+    parser.add_argument(
         "--config",
         help="Configuration file with mapping from 'alertname' key value "
         "in the Grafana alert payload (exact match) to mp3 file."
@@ -232,12 +169,25 @@ def parse_args():
     return parser.parse_args()
 
 
+# pylint: disable=too-few-public-methods
+class UserData:
+    """
+    wrapper of MQTT handler data
+    """
+
+    def __init__(self, start_hr, end_hr, mp3match, play_queue):
+        self.start_hr = start_hr
+        self.end_hr = end_hr
+        self.mp3match = mp3match
+        self.play_queue = play_queue
+
+
+# pylint: disable=too-many-locals
 def main():
     """
     command line run
     """
     args = parse_args()
-    server_port = args.port
 
     logging.basicConfig()
     logger = logging.getLogger()
@@ -279,7 +229,25 @@ def main():
         target=play_mp3, args=(play_queue, args.timeout, args.mpg123), daemon=True
     ).start()
 
-    run_server(server_port, mp3match, (start_hr, end_hr), play_queue)
+    user_data = UserData(start_hr, end_hr, mp3match, play_queue)
+    # The timeout has to be so low for the main loop to record button presses.
+    socket_timeout = 0.01
+    mqtt_client = mqtt_setup(
+        socket,
+        args.broker,
+        args.port,
+        user_data,
+        logging.ERROR,
+        socket_timeout,
+        args.topic,
+        on_message,
+    )
+
+    while True:
+        try:
+            mqtt_client.loop(1)
+        except MQTT.MMQTTException:
+            mqtt_client.reconnect()
 
 
 if __name__ == "__main__":
