@@ -135,11 +135,13 @@ def main():
         sys.exit(1)
 
     # Log level from configuration overrides command line option.
-    config_log_level_str = config["global"].get("loglevel")
-    if config_log_level_str:
-        config_log_level = get_log_level(config_log_level_str)
-        if config_log_level:
-            logger.setLevel(config_log_level)
+    global_config = config["global"]
+    if global_config:
+        config_log_level_str = global_config.get("loglevel")
+        if config_log_level_str:
+            config_log_level = get_log_level(config_log_level_str)
+            if config_log_level:
+                logger.setLevel(config_log_level)
 
     try:
         mp3match = load_mp3_config(config, args.config)
