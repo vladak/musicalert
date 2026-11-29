@@ -14,7 +14,8 @@ from grafana_alert import (
     GrafanaPayloadException,
     handle_grafana_payload,
 )
-from musicalert import do_not_disturb, load_mp3_config
+from handling import do_not_disturb
+from musicalert import load_mp3_config
 
 
 def test_payload_no_alert_name_match():

@@ -7,87 +7,23 @@ matches a condition.
 """
 
 import argparse
-import json
 import logging
 import os
 import socket
 import subprocess
 import sys
 import threading
-from datetime import date, datetime, time
-from pprint import pformat
 from queue import Queue
 from shutil import which
 from subprocess import TimeoutExpired
-from typing import Optional
 
 import adafruit_minimqtt.adafruit_minimqtt as MQTT
 import tomli
 
 from config import ConfigException, load_hr_config, load_mp3_config
-from grafana_alert import (
-    GrafanaPayloadException,
-    handle_grafana_payload,
-)
+from handling import UserData, on_message
 from logutil import LogLevelAction, get_log_level
 from mqtt import mqtt_setup
-
-
-def do_not_disturb(now, start_hr: Optional[int], end_hr: Optional[int]):
-    """
-    :param now: datetime instance of current time
-    :return: whether alerting should be performed, w.r.t. time allowed
-    """
-    logger = logging.getLogger()
-
-    if start_hr is None or end_hr is None:
-        return False
-
-    date_today = date(now.year, now.month, now.day)
-    start_time = datetime.combine(date_today, time(hour=start_hr))
-    end_time = datetime.combine(date_today, time(hour=end_hr))
-
-    if now < start_time or now > end_time:
-        logger.debug("do not disturb is in effect")
-        return True
-
-    return False
-
-
-# pylint: disable=unused-argument
-def on_message(mqtt, topic: str, msg) -> None:
-    """
-    Parse JSON message, enqueue mp3 if there is a match.
-    """
-    logger = logging.getLogger()
-
-    user_data = mqtt.user_data
-
-    now = datetime.now()
-    if do_not_disturb(now, user_data.start_hr, user_data.end_hr):
-        logger.info(
-            f"Request received outside of open time window "
-            f"({user_data.start_hr}, {user_data.end_hr}), ignoring"
-        )
-        return
-
-    data_utf8 = msg.decode("utf-8")
-    try:
-        payload = json.loads(data_utf8)
-        logger.debug(f"got payload: {pformat(payload)}")
-    except json.JSONDecodeError as exc:
-        logger.error(f"failed to parse JSON from payload data: {data_utf8}: {exc}")
-        return
-
-    try:
-        handle_grafana_payload(
-            payload,
-            user_data.mp3match,
-            user_data.play_queue,
-        )
-    except GrafanaPayloadException as e:
-        logger.error(e)
-        return
 
 
 def play_mp3(play_queue: Queue, timeout=30, mpg123="mpg123"):
@@ -171,19 +107,6 @@ def parse_args():
     )
 
     return parser.parse_args()
-
-
-# pylint: disable=too-few-public-methods
-class UserData:
-    """
-    wrapper of MQTT handler data
-    """
-
-    def __init__(self, start_hr, end_hr, mp3match, play_queue):
-        self.start_hr = start_hr
-        self.end_hr = end_hr
-        self.mp3match = mp3match
-        self.play_queue = play_queue
 
 
 # pylint: disable=too-many-locals
