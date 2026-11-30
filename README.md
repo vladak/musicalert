@@ -71,10 +71,12 @@ card 3: UACDemoV10 [UACDemoV1.0], device 0: USB Audio [USB Audio]
       -e 's/^defaults.ctl.card 0/defaults.ctl.card 3/' \
       -e 's/^defaults.pcm.card 0/defaults.pcm.card 3/'
 ```
-- create Python virtual environment:
+- create Python virtual environment and install required Python packages:
 ```
   cd /srv/musicalert
   python3 -m venv venv
+  . ./venv/bin/activate
+  python3 -m pip install -r requirements.txt
 ```
 - test the alert in Grafana (it should start playing the MP3 file)
   - run:
