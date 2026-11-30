@@ -71,11 +71,16 @@ card 3: UACDemoV10 [UACDemoV1.0], device 0: USB Audio [USB Audio]
       -e 's/^defaults.ctl.card 0/defaults.ctl.card 3/' \
       -e 's/^defaults.pcm.card 0/defaults.pcm.card 3/'
 ```
+- create Python virtual environment:
+```
+  cd /srv/musicalert
+  python3 -m venv venv
+```
 - test the alert in Grafana (it should start playing the MP3 file)
   - run:
   ```
   cd /srv/musicalert
-  . ./env/bin/activate
+  . ./venv/bin/activate
   ./musicalert.py -l debug
   ```
   - go to Alerts -> Notification channels and hit 'Test'
