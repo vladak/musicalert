@@ -97,6 +97,7 @@ def parse_args():
         "-T",
         "--topic",
         help="MQTT topic to subscribe to",
+        default="grafana/alerts",
     )
     parser.add_argument(
         "--config",
