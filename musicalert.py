@@ -151,7 +151,8 @@ def main():
         sys.exit(1)
 
     start_hr, end_hr = load_hr_config(config)
-    logger.debug(f"Using range: [{start_hr}, {end_hr}] hours")
+    if start_hr is not None and end_hr is not None:
+        logger.debug(f"Using range: [{start_hr}, {end_hr}] hours")
 
     play_queue = Queue()
 
