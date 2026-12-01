@@ -20,7 +20,7 @@ from subprocess import TimeoutExpired
 import adafruit_minimqtt.adafruit_minimqtt as MQTT
 import tomli
 
-from config import ConfigException, load_hr_config, load_mp3_config
+from config import ConfigException, load_hr_config, load_mp3_config, load_mqtt_config
 from handling import UserData, on_message
 from logutil import LogLevelAction, get_log_level
 from mqtt import mqtt_setup
@@ -154,6 +154,18 @@ def main():
     if start_hr is not None and end_hr is not None:
         logger.debug(f"Using range: [{start_hr}, {end_hr}] hours")
 
+    broker = args.broker
+    port = args.port
+    topic = args.topic
+    broker_config, port_config, topic_config = load_mqtt_config(config)
+    # Configuration values override command line arguments.
+    if broker_config is not None:
+        broker = broker_config
+    if port_config is not None:
+        port = port_config
+    if topic_config is not None:
+        topic = topic_config
+
     play_queue = Queue()
 
     threading.Thread(
@@ -165,12 +177,12 @@ def main():
     socket_timeout = 0.01
     mqtt_client = mqtt_setup(
         socket,
-        args.broker,
-        args.port,
+        broker,
+        port,
         user_data,
         logging.ERROR,
         socket_timeout,
-        args.topic,
+        topic,
         on_message,
     )
 

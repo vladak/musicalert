@@ -76,3 +76,38 @@ def load_hr_config(config: Dict) -> Tuple[Optional[int], Optional[int]]:
             end_hr = end_hr_config
 
     return start_hr, end_hr
+
+
+def load_mqtt_config(config: Dict) -> Tuple[Optional[str], Optional[int], Optional[str]]:
+    """
+    Load MQTT broker, port and topic from configuration.
+    :param config: dictionary representing loaded configuration file
+    :return: tuple of broker address, broker port, topic
+    """
+
+    logger = logging.getLogger()
+
+    broker = None
+    port = None
+    topic = None
+
+    section_name = "mqtt"
+    if section_name in config.keys():
+        broker_config = config[section_name].get("broker")
+        if broker_config:
+            logger.debug(f"Using broker address from config: {broker_config}")
+            broker = broker_config
+
+        port_config = config[section_name].get("port")
+        if port_config:
+            port = int(port_config)
+            if port < 0 or port > 65535:
+                raise ValueError(f"invalid port number: {port}")
+            logger.debug(f"Using broker port from config: {port_config}")
+
+        topic_config = config[section_name].get("topic")
+        if topic_config:
+            logger.debug(f"Using topic from config: {topic_config}")
+            topic = topic_config
+
+    return broker, port, topic
