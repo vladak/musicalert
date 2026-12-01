@@ -4,6 +4,12 @@
 
 Simple Python code to handle Grafana alert payloads and play mp3 based on the alert payload and configuration.
 
+## Hardware
+
+Purpose | Name
+---|---
+speaker | [Adafruit USB speaker](https://www.adafruit.com/product/3369)
+
 ## Install
 
 ### Linux
