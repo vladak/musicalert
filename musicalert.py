@@ -165,7 +165,7 @@ def main():
         port = port_config
     if topic_config is not None:
         topic = topic_config
-    logger.info(f"Using MQTT broker {broker}:{port} with topic {topic}")
+    logger.info(f"Using MQTT broker {broker}:{port} with topic '{topic}'")
 
     play_queue = Queue()
 
