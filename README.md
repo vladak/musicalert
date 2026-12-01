@@ -19,6 +19,12 @@ Clone the repository to `/srv/musicalert/`.
 # allows to override the --loglevel command line option
 loglevel = debug
 
+# Overrides command line arguments.
+[mqtt]
+broker = example.com
+port = 1883
+topic = foo/bar
+
 [mp3match]
 # Rules to match mp3 files to play. The key is the file name,
 # the value is either a string to exact match the alert name
