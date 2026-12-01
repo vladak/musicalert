@@ -78,7 +78,9 @@ def load_hr_config(config: Dict) -> Tuple[Optional[int], Optional[int]]:
     return start_hr, end_hr
 
 
-def load_mqtt_config(config: Dict) -> Tuple[Optional[str], Optional[int], Optional[str]]:
+def load_mqtt_config(
+    config: Dict,
+) -> Tuple[Optional[str], Optional[int], Optional[str]]:
     """
     Load MQTT broker, port and topic from configuration.
     :param config: dictionary representing loaded configuration file
