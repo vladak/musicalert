@@ -65,12 +65,11 @@ def on_message(mqtt, topic: str, msg) -> None:
         )
         return
 
-    data_utf8 = msg.decode("utf-8")
     try:
-        payload = json.loads(data_utf8)
+        payload = json.loads(msg)
         logger.debug(f"got payload: {pformat(payload)}")
     except json.JSONDecodeError as exc:
-        logger.error(f"failed to parse JSON from payload data: {data_utf8}: {exc}")
+        logger.error(f"failed to parse JSON from payload data: {msg}: {exc}")
         return
 
     try:
