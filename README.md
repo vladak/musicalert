@@ -23,7 +23,7 @@ Clone the repository to `/srv/musicalert/`.
 ```
 [global]
 # allows to override the --loglevel command line option
-loglevel = debug
+loglevel = "debug"
 
 # Optional section. Overrides command line arguments.
 [mqtt]
