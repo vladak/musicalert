@@ -19,7 +19,7 @@ Clone the repository to `/srv/musicalert/`.
 # allows to override the --loglevel command line option
 loglevel = debug
 
-# Overrides command line arguments.
+# Optional section. Overrides command line arguments.
 [mqtt]
 broker = example.com
 port = 1883
