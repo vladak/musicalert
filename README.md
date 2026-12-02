@@ -108,6 +108,10 @@ card 3: UACDemoV10 [UACDemoV1.0], device 0: USB Audio [USB Audio]
   systemctl status musicalert
 ```
 
+## Links
+
+- [MQTT notifications in Grafana](https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/integrations/configure-mqtt/#default-json-payload)
+
 ## Lessons learned
 
 - [`audioio`](https://docs.circuitpython.org/en/latest/shared-bindings/audioio/index.html) is not available on some boards, including ESP32-S3. Better check such module before soldering.
