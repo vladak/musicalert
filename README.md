@@ -111,6 +111,7 @@ card 3: UACDemoV10 [UACDemoV1.0], device 0: USB Audio [USB Audio]
 ## Links
 
 - [MQTT notifications in Grafana](https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/integrations/configure-mqtt/#default-json-payload)
+- great collection of various siren sounds: https://sounddino.com/en/effects/siren/
 
 ## Lessons learned
 
