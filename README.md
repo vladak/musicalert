@@ -34,6 +34,11 @@ Clone the repository to `/srv/musicalert/`.
 # allows to override the --loglevel command line option
 loglevel = "debug"
 
+# Optional section (for CircuitPython)
+[wifi]
+ssid = "example"
+password = "changeme"
+
 # Optional section. Overrides command line arguments.
 [mqtt]
 broker = "example.com"
