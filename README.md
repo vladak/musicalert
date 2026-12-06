@@ -36,9 +36,9 @@ loglevel = "debug"
 
 # Optional section. Overrides command line arguments.
 [mqtt]
-broker = example.com
+broker = "example.com"
 port = 1883
-topic = foo/bar
+topic = "foo/bar"
 
 [mp3match]
 # Rules to match mp3 files to play. The key is the file name,
