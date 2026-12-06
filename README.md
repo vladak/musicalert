@@ -128,6 +128,7 @@ card 3: UACDemoV10 [UACDemoV1.0], device 0: USB Audio [USB Audio]
 - great collection of various siren sounds: https://sounddino.com/en/effects/siren/
 - [`audiomp3` module](https://docs.circuitpython.org/en/latest/shared-bindings/audiomp3/index.html)
 - [`audioio` module](https://docs.circuitpython.org/en/latest/shared-bindings/audioio/index.html)
+- [QtPy ESP32-S2 guide](https://learn.adafruit.com/adafruit-qt-py-esp32-s2)
 
 ## Lessons learned
 
