@@ -7,7 +7,7 @@ This works for both Webhook and MQTT notifications.
 try:
     import logging
 except ImportError:
-    import adafruit_logging as logging   # type: ignore
+    import adafruit_logging as logging  # type: ignore
 import re
 
 try:
