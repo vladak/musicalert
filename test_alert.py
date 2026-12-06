@@ -4,8 +4,8 @@ Test musicalert.py
 
 import datetime
 import json
-import queue
 import tempfile
+from queue import Queue
 
 import pytest
 import tomli
@@ -16,6 +16,14 @@ from grafana_alert import (
 )
 from handling import do_not_disturb
 from musicalert import load_mp3_config
+from queue_wrap import QueueWrapper
+
+
+def add_queue(queue, item):
+    """
+    add item to the queue
+    """
+    queue.put(item)
 
 
 def test_payload_no_alert_name_match():
@@ -28,7 +36,7 @@ def test_payload_no_alert_name_match():
         "status": "firing",
     }
     assert not handle_grafana_payload(
-        payload, {"foo.mp3": alert_name + "bar"}, queue.Queue()
+        payload, {"foo.mp3": alert_name + "bar"}, QueueWrapper(Queue(), add_queue)
     )
 
 
@@ -41,7 +49,9 @@ def test_payload_no_state_match():
         "alerts": [{"labels": {"alertname": alert_name}, "status": "resolved"}],
         "status": "firing",
     }
-    assert not handle_grafana_payload(payload, {"foo.mp3": alert_name}, queue.Queue())
+    assert not handle_grafana_payload(
+        payload, {"foo.mp3": alert_name}, QueueWrapper(Queue(), add_queue)
+    )
 
 
 def test_payload_lower_case():
@@ -53,7 +63,9 @@ def test_payload_lower_case():
         "alerts": [{"labels": {"alertname": alert_name.upper()}, "status": "firing"}],
         "status": "firing",
     }
-    assert not handle_grafana_payload(payload, {"foo.mp3": alert_name}, queue.Queue())
+    assert not handle_grafana_payload(
+        payload, {"foo.mp3": alert_name}, QueueWrapper(Queue(), add_queue)
+    )
 
 
 def test_payload_will_play_alert_name():
@@ -65,9 +77,11 @@ def test_payload_will_play_alert_name():
         "alerts": [{"labels": {"alertname": alert_name}, "status": "firing"}],
         "status": "firing",
     }
-    play_queue = queue.Queue()
+    play_queue = Queue()
     file_mp3 = "foo.mp3"
-    assert handle_grafana_payload(payload, {file_mp3: alert_name}, play_queue)
+    assert handle_grafana_payload(
+        payload, {file_mp3: alert_name}, QueueWrapper(play_queue, add_queue)
+    )
     assert play_queue.get() == file_mp3
 
 
@@ -86,9 +100,11 @@ def test_payload_will_play_value():
         ],
         "status": "firing",
     }
-    play_queue = queue.Queue()
+    play_queue = Queue()
     file_mp3 = "foo.mp3"
-    assert handle_grafana_payload(payload, {file_mp3: [alert_name, "bar"]}, play_queue)
+    assert handle_grafana_payload(
+        payload, {file_mp3: [alert_name, "bar"]}, QueueWrapper(play_queue, add_queue)
+    )
     assert play_queue.get() == file_mp3
 
 
@@ -107,10 +123,12 @@ def test_payload_will_play_value_regexp():
         ],
         "status": "firing",
     }
-    play_queue = queue.Queue()
+    play_queue = Queue()
     file_mp3 = "foo.mp3"
     assert handle_grafana_payload(
-        payload, {file_mp3: [alert_name, ".*bar.*"]}, play_queue
+        payload,
+        {file_mp3: [alert_name, ".*bar.*"]},
+        QueueWrapper(play_queue, add_queue),
     )
     assert play_queue.get() == file_mp3
 
@@ -130,10 +148,10 @@ def test_payload_will_play_value_negative():
         ],
         "status": "firing",
     }
-    play_queue = queue.Queue()
+    play_queue = Queue()
     file_mp3 = "foo.mp3"
     assert not handle_grafana_payload(
-        payload, {file_mp3: [alert_name, "bar"]}, play_queue
+        payload, {file_mp3: [alert_name, "bar"]}, QueueWrapper(play_queue, add_queue)
     )
     assert play_queue.empty()
 
@@ -144,7 +162,9 @@ def test_payload_with_exception():
     """
     payload = {"foo": "bar"}
     with pytest.raises(GrafanaPayloadException):
-        handle_grafana_payload(payload, {"foo.mp3": "alert_name"}, queue.Queue())
+        handle_grafana_payload(
+            payload, {"foo.mp3": "alert_name"}, QueueWrapper(Queue(), add_queue)
+        )
 
 
 def test_grafana_payload():
@@ -156,7 +176,9 @@ def test_grafana_payload():
         data = file_obj.read()
         payload = json.loads(data)
 
-    handle_grafana_payload(payload, {"foo.mp3": "alert_name"}, queue.Queue())
+    handle_grafana_payload(
+        payload, {"foo.mp3": "alert_name"}, QueueWrapper(Queue(), add_queue)
+    )
 
 
 def test_time_check():

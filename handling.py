@@ -3,15 +3,36 @@ alert handling
 """
 
 import json
-import logging
-from datetime import date, datetime, time
-from pprint import pformat
-from typing import Optional
 
 from grafana_alert import (
     GrafanaPayloadException,
     handle_grafana_payload,
 )
+
+JDE = None
+try:
+    from json import JSONDecodeError as JDE  # type: ignore
+except ImportError:
+    pass
+GOT_PFORMAT = False  # pylint: disable=invalid-name
+try:
+    from pprint import pformat
+
+    GOT_PFORMAT = True  # pylint: disable=invalid-name
+except ImportError:
+    pass
+try:
+    import logging
+except ImportError:
+    import adafruit_logging as logging  # type: ignore
+try:
+    from datetime import date, datetime, time
+except ImportError:
+    from adafruit_datetime import date, datetime, time  # type: ignore
+try:
+    from typing import Optional
+except ImportError:
+    pass
 
 
 # pylint: disable=too-few-public-methods
@@ -20,11 +41,11 @@ class UserData:
     wrapper of MQTT handler data
     """
 
-    def __init__(self, start_hr, end_hr, mp3match, play_queue):
+    def __init__(self, start_hr, end_hr, mp3match, queue_wrapper):
         self.start_hr = start_hr
         self.end_hr = end_hr
         self.mp3match = mp3match
-        self.play_queue = play_queue
+        self.queue_wrapper = queue_wrapper
 
 
 def do_not_disturb(now, start_hr: Optional[int], end_hr: Optional[int]):
@@ -32,7 +53,7 @@ def do_not_disturb(now, start_hr: Optional[int], end_hr: Optional[int]):
     :param now: datetime instance of current time
     :return: whether alerting should be performed, w.r.t. time allowed
     """
-    logger = logging.getLogger()
+    logger = logging.getLogger("")
 
     if start_hr is None or end_hr is None:
         return False
@@ -53,7 +74,7 @@ def on_message(mqtt, topic: str, msg) -> None:
     """
     Parse JSON message, enqueue mp3 if there is a match.
     """
-    logger = logging.getLogger()
+    logger = logging.getLogger("")
 
     user_data = mqtt.user_data
 
@@ -66,17 +87,22 @@ def on_message(mqtt, topic: str, msg) -> None:
         return
 
     try:
+        logger.debug(f"Got message: {msg}")
         payload = json.loads(msg)
-        logger.debug(f"got payload: {pformat(payload)}")
-    except json.JSONDecodeError as exc:
-        logger.error(f"failed to parse JSON from payload data: {msg}: {exc}")
-        return
+        if GOT_PFORMAT:
+            logger.debug(f"got payload: {pformat(payload)}")
+    except Exception as exc:
+        if isinstance(exc, ValueError) or JDE is not None and isinstance(exc, JDE):
+            logger.error(f"failed to parse JSON from payload data: {msg}: {exc}")
+            return
+
+        raise
 
     try:
         handle_grafana_payload(
             payload,
             user_data.mp3match,
-            user_data.play_queue,
+            user_data.queue_wrapper,
         )
     except GrafanaPayloadException as e:
         logger.error(e)

@@ -2,8 +2,17 @@
 Configuration parsing and handling
 """
 
-import logging
-from typing import Dict, Optional, Tuple
+try:
+    import logging
+except ImportError:
+    import adafruit_logging as logging  # type: ignore
+
+try:
+    from typing import Dict, Optional, Tuple
+except ImportError:
+    pass
+
+from logutil import get_log_level
 
 
 class ConfigException(Exception):
@@ -12,13 +21,49 @@ class ConfigException(Exception):
     """
 
 
+def load_log_level(config: Dict) -> Optional[int]:
+    """
+    :return log level or None
+    """
+    config_log_level = None
+
+    global_config = config["global"]
+    if global_config:
+        config_log_level_str = global_config.get("loglevel")
+        if config_log_level_str:
+            config_log_level = get_log_level(config_log_level_str)
+
+    return config_log_level
+
+
+def load_wifi_config(config: Dict) -> Tuple[Optional[str], Optional[str]]:
+    """
+    Load Wi-Fi config
+    :param config: dictionary representing loaded configuration file
+    :return: tuple of SSID and password
+    """
+
+    logger = logging.getLogger("")
+
+    ssid = None
+    password = None
+
+    section_name = "wifi"
+    if section_name in config:
+        logger.info("Got wifi section")
+        ssid = config[section_name].get("ssid")
+        password = config[section_name].get("password")
+
+    return ssid, password
+
+
 def load_mp3_config(config: Dict, config_file: str) -> Dict:
     """
     Load configuration file. Will exit the program on error.
     :return: dictionary with mp3 file mappings
     """
 
-    logger = logging.getLogger()
+    logger = logging.getLogger("")
 
     mp3config_section_name = "mp3match"
     if mp3config_section_name not in config.keys():
@@ -41,7 +86,7 @@ def load_mp3_config(config: Dict, config_file: str) -> Dict:
         try:
             with open(file, "r", encoding="utf-8"):
                 pass
-        except IOError as exc:
+        except OSError as exc:
             raise ConfigException(
                 f"File '{file}' cannot be opened for reading"
             ) from exc
@@ -58,7 +103,7 @@ def load_hr_config(config: Dict) -> Tuple[Optional[int], Optional[int]]:
     :return: tuple of start and end hour
     """
 
-    logger = logging.getLogger()
+    logger = logging.getLogger("")
 
     start_hr = None
     end_hr = None
@@ -87,7 +132,7 @@ def load_mqtt_config(
     :return: tuple of broker address, broker port, topic
     """
 
-    logger = logging.getLogger()
+    logger = logging.getLogger("")
 
     broker = None
     port = None

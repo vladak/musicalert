@@ -20,10 +20,39 @@ from subprocess import TimeoutExpired
 import adafruit_minimqtt.adafruit_minimqtt as MQTT
 import tomli
 
-from config import ConfigException, load_hr_config, load_mp3_config, load_mqtt_config
+from config import (
+    ConfigException,
+    load_hr_config,
+    load_log_level,
+    load_mp3_config,
+    load_mqtt_config,
+)
 from handling import UserData, on_message
-from logutil import LogLevelAction, get_log_level
+from logutil import get_log_level
 from mqtt import mqtt_setup
+from queue_wrap import QueueWrapper
+
+
+# pylint: disable=too-few-public-methods
+class LogLevelAction(argparse.Action):
+    """
+    This class is supposed to be used as action for argparse.
+    The action is handled by trying to find the option argument as attribute
+    in the logging module. On success, its numeric value is stored in the
+    namespace, otherwise ValueError exception is thrown.
+    """
+
+    def __init__(self, option_strings, dest, nargs=None, **kwargs):
+        if nargs is not None:
+            raise ValueError("nargs not allowed")
+        super().__init__(option_strings, dest, **kwargs)
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        val = get_log_level(values)
+        if val:
+            setattr(namespace, self.dest, val)
+        else:
+            raise ValueError(f"invalid log level '{values}'")
 
 
 def play_mp3(play_queue: Queue, timeout: int = 30, mpg123: str = "mpg123"):
@@ -31,7 +60,7 @@ def play_mp3(play_queue: Queue, timeout: int = 30, mpg123: str = "mpg123"):
     Worker to play files in the play_queue via mpg123.
     """
 
-    logger = logging.getLogger()
+    logger = logging.getLogger("")
 
     while True:
         path = play_queue.get()
@@ -50,6 +79,13 @@ def play_mp3(play_queue: Queue, timeout: int = 30, mpg123: str = "mpg123"):
 
         logger.debug(f"Finished '{path}'")
         play_queue.task_done()
+
+
+def add_queue(queue, item):
+    """
+    add item to the queue
+    """
+    queue.put(item)
 
 
 def parse_args():
@@ -118,7 +154,7 @@ def main():
     args = parse_args()
 
     logging.basicConfig()
-    logger = logging.getLogger()
+    logger = logging.getLogger("")
     logger.setLevel(args.loglevel)
 
     if which(args.mpg123) is None:
@@ -136,13 +172,9 @@ def main():
         sys.exit(1)
 
     # Log level from configuration overrides command line option.
-    global_config = config["global"]
-    if global_config:
-        config_log_level_str = global_config.get("loglevel")
-        if config_log_level_str:
-            config_log_level = get_log_level(config_log_level_str)
-            if config_log_level:
-                logger.setLevel(config_log_level)
+    log_level = load_log_level(config)
+    if log_level is not None:
+        logger.setLevel(log_level)
 
     try:
         mp3match = load_mp3_config(config, args.config)
@@ -173,7 +205,9 @@ def main():
         target=play_mp3, args=(play_queue, args.timeout, args.mpg123), daemon=True
     ).start()
 
-    user_data = UserData(start_hr, end_hr, mp3match, play_queue)
+    user_data = UserData(
+        start_hr, end_hr, mp3match, QueueWrapper(play_queue, add_queue)
+    )
     # The timeout has to be so low for the main loop to record button presses.
     socket_timeout = 0.01
     mqtt_client = mqtt_setup(

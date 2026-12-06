@@ -4,3 +4,5 @@ adafruit-circuitpython-minimqtt
 adafruit-circuitpython-logging
 toml
 pytest
+adafruit-circuitpython-typing
+adafruit-circuitpython-datetime

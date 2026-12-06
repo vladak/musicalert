@@ -4,10 +4,18 @@ utility functions for parsing and handling Grafana alerts
 This works for both Webhook and MQTT notifications.
 """
 
-import logging
+try:
+    import logging
+except ImportError:
+    import adafruit_logging as logging   # type: ignore
 import re
-from queue import Queue
-from typing import Dict
+
+try:
+    from typing import Dict
+except ImportError:
+    pass
+
+from queue_wrap import QueueWrapper
 
 
 class GrafanaPayloadException(Exception):
@@ -16,7 +24,9 @@ class GrafanaPayloadException(Exception):
     """
 
 
-def handle_grafana_payload(payload: Dict, mp3match: Dict, play_queue: Queue) -> bool:
+def handle_grafana_payload(
+    payload: Dict, mp3match: Dict, queue_wrapper: QueueWrapper
+) -> bool:
     """
     Alerting payload handling. Expects Grafana alert payload (JSON).
     :return True if at least one file was enqueued for playing, False otherwise.
@@ -25,7 +35,7 @@ def handle_grafana_payload(payload: Dict, mp3match: Dict, play_queue: Queue) -> 
     if payload is None:
         raise GrafanaPayloadException("no payload, ignoring")
 
-    logger = logging.getLogger()
+    logger = logging.getLogger("")
     logger.debug(f"Got payload: {payload}")
 
     status = payload.get("status")
@@ -38,19 +48,21 @@ def handle_grafana_payload(payload: Dict, mp3match: Dict, play_queue: Queue) -> 
 
     queued = False
     for alert in alerts:
-        if handle_grafana_alert(alert, mp3match, play_queue):
+        if handle_grafana_alert(alert, mp3match, queue_wrapper):
             queued = True
 
     return queued
 
 
-def handle_grafana_alert(alert: Dict, mp3match: Dict, play_queue: Queue) -> bool:
+def handle_grafana_alert(
+    alert: Dict, mp3match: Dict, queue_wrapper: QueueWrapper
+) -> bool:
     """
     Handle single Grafana alert.
     :return True if the file was enqueued for playing, False otherwise.
     """
 
-    logger = logging.getLogger()
+    logger = logging.getLogger("")
 
     status = alert.get("status")
     if status is None:
@@ -73,24 +85,24 @@ def handle_grafana_alert(alert: Dict, mp3match: Dict, play_queue: Queue) -> bool
     # are expected in the configuration.
     for file, params in mp3match.items():
         if isinstance(params, list):
-            logger.debug(f"Will match {params} on alert name and value")
+            logger.debug(f"Will match '{params}' on alert name and value")
             alert_name_match = params[0]
             value_match = params[1]
         else:
-            logger.debug(f"Will match {params} on alert name")
+            logger.debug(f"Will match '{params}' on alert name")
             alert_name_match = params
             value_match = None
 
         if alert_name_match == alert_name:
             if value_match is None:
                 logger.debug(f"Will play '{file}' based on alert: {alert}")
-                play_queue.put(file)
+                queue_wrapper.add(file)
                 return True
 
             alert_value = alert.get("valueString")
             if alert_value and re.match(value_match, alert_value):
                 logger.debug(f"Will play '{file}' based on alert: {alert}")
-                play_queue.put(file)
+                queue_wrapper.add(file)
                 return True
 
     logger.info(

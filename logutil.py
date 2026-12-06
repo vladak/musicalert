@@ -23,30 +23,10 @@ logging utilities
 
 """
 
-import argparse
-import logging
-
-
-# pylint: disable=too-few-public-methods
-class LogLevelAction(argparse.Action):
-    """
-    This class is supposed to be used as action for argparse.
-    The action is handled by trying to find the option argument as attribute
-    in the logging module. On success, its numeric value is stored in the
-    namespace, otherwise ValueError exception is thrown.
-    """
-
-    def __init__(self, option_strings, dest, nargs=None, **kwargs):
-        if nargs is not None:
-            raise ValueError("nargs not allowed")
-        super().__init__(option_strings, dest, **kwargs)
-
-    def __call__(self, parser, namespace, values, option_string=None):
-        val = get_log_level(values)
-        if val:
-            setattr(namespace, self.dest, val)
-        else:
-            raise ValueError(f"invalid log level '{values}'")
+try:
+    import logging
+except ImportError:
+    import adafruit_logging as logging  # type: ignore
 
 
 def get_log_level(level):
