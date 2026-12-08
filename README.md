@@ -65,8 +65,8 @@ as a regular expression matching on the alert value (both have to match).
 
 - clone the repository locally
 - copy the files from the repository to the CircuitPython drive: `cp *.py /media/$LOGNAME/CIRCUITPY`
-- copy mp3 files in the configuration to the drive
 - create configuration in `/media/$LOGNAME/CIRCUITPY/alert.toml`
+- copy mp3 files in the configuration to the drive
 - install requirements using [circup](https://docs.circuitpython.org/projects/circup/en/latest/index.html): `circup install -r requirements.txt`
 
 ### Linux
