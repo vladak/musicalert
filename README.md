@@ -62,6 +62,10 @@ start_hr = 10
 end_hr = 20
 ```
 
+If the value of the sound file is a string (like in the case of `foo.mp3` above), the match will be performed solely on alert name and has to be exact.
+If the value is a list (like in the case of `bar.mp3` above), its first item will be exact matched to the alert name and the second item will be treated
+as a regular expression matching on the alert value (both have to match).
+
 ## Setup
 
 ### Linux
