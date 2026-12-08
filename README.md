@@ -21,7 +21,7 @@ speaker | [Adafruit USB speaker](https://www.adafruit.com/product/3369)
 
 ## Configuration
 
-
+Sample configuration file:
 ```
 [global]
 # allows to override the --loglevel command line option
