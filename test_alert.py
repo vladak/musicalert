@@ -135,7 +135,7 @@ def test_payload_will_play_value_regexp():
 
 def test_payload_will_play_value_negative():
     """
-    Simple test for file successfully enqueued based on both alert name and payload value.
+    No match on alert name should result in empty queue.
     """
     alert_name = "foo"
     payload = {
