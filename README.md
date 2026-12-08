@@ -19,23 +19,9 @@ Purpose | Name
 ---|---
 speaker | [Adafruit USB speaker](https://www.adafruit.com/product/3369)
 
-## Install
-
-### CircuitPython
-
-- copy the files to the CircuitPython drive: `cp *.py /media/$LOGNAME/CIRCUITPY`
-- create the `alert.toml` configuration file
-- copy mp3 files in the configuration to the drive
-- install requirements using [circup](https://docs.circuitpython.org/projects/circup/en/latest/index.html): `circup install -r requirements.txt`
-
-### Linux
-
-Clone the repository to `/srv/musicalert/`.
-
 ## Configuration
 
-- copy some MP3 files (with `.mp3` suffix) to `/srv/musicalert/` (on Linux)
-- create configuration in `alert.toml` like so:
+
 ```
 [global]
 # allows to override the --loglevel command line option
@@ -75,6 +61,14 @@ as a regular expression matching on the alert value (both have to match).
 
 ## Setup
 
+### CircuitPython
+
+- clone the repository locally
+- copy the files from the repository to the CircuitPython drive: `cp *.py /media/$LOGNAME/CIRCUITPY`
+- copy mp3 files in the configuration to the drive
+- create configuration in `/media/$LOGNAME/CIRCUITPY/alert.toml`
+- install requirements using [circup](https://docs.circuitpython.org/projects/circup/en/latest/index.html): `circup install -r requirements.txt`
+
 ### Linux
 
 This is specifically meant for Raspberry Pi running Raspbian.
@@ -82,6 +76,9 @@ This is specifically meant for Raspberry Pi running Raspbian.
 The goal is to play a sound when Grafana produces an alert that matches certain criteria,
 e.g. when the CO2 metric rises above given level (time to open a window).
 
+- clone the repository to `/srv/musicalert/`.
+- copy some MP3 files (with `.mp3` suffix) to `/srv/musicalert/` (on Linux)
+- create configuration in `/srv/musicalert/alert.toml`
 - connect the [USB speaker](https://www.adafruit.com/product/3369)
 - create `/etc/modprobe.d/alsa.conf` with the following content to make sure the USB audio card does not change Alsa slots on reboot:
 ```
