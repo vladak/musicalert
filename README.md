@@ -134,3 +134,4 @@ card 3: UACDemoV10 [UACDemoV1.0], device 0: USB Audio [USB Audio]
 
 - [`audioio`](https://docs.circuitpython.org/en/latest/shared-bindings/audioio/index.html) is not available on some boards, including ESP32-S3. Better check such module before soldering.
 - Even though `json.loads()` throws different set of exceptions on CPython and CircuitPython, they can all be handled by catching `ValueError`, due to the way how the exceptions are structured. More in [SO answer](https://stackoverflow.com/questions/80020598/best-way-to-handle-to-catch-exception-not-defined-in-all-environments/80020707#80020707).
+  - [EAFP](https://docs.python.org/3/glossary.html#term-EAFP) vs. [LBYL](https://docs.python.org/3/glossary.html#term-LBYL)
