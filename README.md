@@ -26,7 +26,7 @@ speaker | [Adafruit USB speaker](https://www.adafruit.com/product/3369)
 - copy the files to the CircuitPython drive: `cp *.py /media/$LOGNAME/CIRCUITPY`
 - create the `alert.toml` configuration file
 - copy mp3 files in the configuration to the drive
-- install requirements using circup: `circup install -r requirements.txt`
+- install requirements using [circup](https://docs.circuitpython.org/projects/circup/en/latest/index.html): `circup install -r requirements.txt`
 
 ### Linux
 
