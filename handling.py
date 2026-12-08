@@ -9,11 +9,6 @@ from grafana_alert import (
     handle_grafana_payload,
 )
 
-JDE = None
-try:
-    from json import JSONDecodeError as JDE  # type: ignore
-except ImportError:
-    pass
 GOT_PFORMAT = False  # pylint: disable=invalid-name
 try:
     from pprint import pformat
@@ -91,12 +86,9 @@ def on_message(mqtt, topic: str, msg) -> None:
         payload = json.loads(msg)
         if GOT_PFORMAT:
             logger.debug(f"got payload: {pformat(payload)}")
-    except Exception as exc:
-        if isinstance(exc, ValueError) or JDE is not None and isinstance(exc, JDE):
-            logger.error(f"failed to parse JSON from payload data: {msg}: {exc}")
-            return
-
-        raise
+    except ValueError as exc:
+        logger.error(f"failed to parse JSON from payload data: {msg}: {exc}")
+        return
 
     try:
         handle_grafana_payload(
