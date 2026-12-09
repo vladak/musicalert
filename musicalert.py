@@ -189,7 +189,7 @@ def main():
     broker = args.broker
     port = args.port
     topic = args.topic
-    broker_config, port_config, topic_config = load_mqtt_config(config)
+    broker_config, port_config, topic_config, _ = load_mqtt_config(config)
     # Configuration values override command line arguments.
     if broker_config is not None:
         broker = broker_config

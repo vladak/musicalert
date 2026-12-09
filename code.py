@@ -34,6 +34,8 @@ from neopixel import NeoPixel  # type: ignore
 from synthio import Synthesizer  # type: ignore
 from watchdog import WatchDogMode, WatchDogTimeout  # type: ignore
 
+from mqtt_handler import MQTTHandler
+
 try:
     from typing import Optional
 except ImportError:
@@ -109,7 +111,7 @@ def config_error(synth: Synthesizer, msg, exc: Optional[Exception] = None) -> No
     raise ConfigException(msg)
 
 
-# pylint: disable=too-many-statements,too-many-locals
+# pylint: disable=too-many-statements,too-many-locals,too-many-branches
 def main():
     """
     main loop
@@ -158,7 +160,7 @@ def main():
     if start_hr is not None and end_hr is not None:
         logger.debug(f"Using range: [{start_hr}, {end_hr}] hours")
 
-    broker, port, topic = load_mqtt_config(config)
+    broker, port, topic, log_topic = load_mqtt_config(config)
     if broker is None or port is None or topic is None:
         config_error(synth, "Missing MQTT config")
     logger.info(f"Using MQTT broker {broker}:{port} with topic '{topic}'")
@@ -183,6 +185,14 @@ def main():
         )
     except MQTT.MMQTTException as exc:
         raise ConfigException("MQTT setup failed") from exc
+
+    if log_topic is not None:
+        # Log both to the console and via MQTT messages.
+        # Up to now the logger was using the default (built-in) handler,
+        # now it is necessary to add the Stream handler explicitly as
+        # with a non-default handler set only the non-default handlers will be used.
+        logger.addHandler(logging.StreamHandler())
+        logger.addHandler(MQTTHandler(mqtt_client, log_topic))
 
     watchdog.timeout = 5
     watchdog.mode = WatchDogMode.RAISE
