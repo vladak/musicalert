@@ -182,7 +182,7 @@ def main():
             on_message,
         )
     except MQTT.MMQTTException as exc:
-        config_error(synth, "MQTT setup failed", exc)
+        raise ConfigException("MQTT setup failed") from exc
 
     watchdog.timeout = 5
     watchdog.mode = WatchDogMode.RAISE
