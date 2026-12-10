@@ -141,6 +141,7 @@ card 3: UACDemoV10 [UACDemoV1.0], device 0: USB Audio [USB Audio]
 ## Lessons learned
 
 - [`audioio`](https://docs.circuitpython.org/en/latest/shared-bindings/audioio/index.html) is not available on some boards, including ESP32-S3. Better check such module before soldering.
+  - ESP32-S2 has it 
 - for best sound effect the speaker has to be mounted in such a way that makes it resonate well, e.g. so that it is in contact with the enclosure
   - for the CircuitPython based version, I used 4 [nylon screws](https://www.adafruit.com/product/3299) to attach the amplifier+speaker to the top lid of the [QtPy snap fit case](https://learn.adafruit.com/qt-py-snap-fit-case)
 - Even though `json.loads()` throws different set of exceptions on CPython and CircuitPython, they can all be handled by catching `ValueError`, due to the way how the exceptions are structured. More in [SO answer](https://stackoverflow.com/questions/80020598/best-way-to-handle-to-catch-exception-not-defined-in-all-environments/80020707#80020707).
