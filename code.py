@@ -172,19 +172,16 @@ def main():
     )
     # The timeout has to be so low for the main loop to be tight.
     socket_timeout = 0.01
-    try:
-        mqtt_client = mqtt_setup(
-            pool,
-            broker,
-            port,
-            user_data,
-            logging.ERROR,
-            socket_timeout,
-            topic,
-            on_message,
-        )
-    except MQTT.MMQTTException as exc:
-        raise ConfigException("MQTT setup failed") from exc
+    mqtt_client = mqtt_setup(
+        pool,
+        broker,
+        port,
+        user_data,
+        logging.ERROR,
+        socket_timeout,
+        topic,
+        on_message,
+    )
 
     if log_topic is not None:
         # Log both to the console and via MQTT messages.
