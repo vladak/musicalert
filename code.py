@@ -191,7 +191,7 @@ def main():
         logger.addHandler(logging.StreamHandler())
         logger.addHandler(MQTTHandler(mqtt_client, log_topic))
 
-    watchdog.timeout = 5
+    watchdog.timeout = 30
     watchdog.mode = WatchDogMode.RAISE
 
     pixel = NeoPixel(board.NEOPIXEL, 1)  # pylint: disable=no-member
