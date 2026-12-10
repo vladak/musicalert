@@ -210,6 +210,8 @@ def main():
     #
     speaker.deinit()
 
+    logger.debug("Entering main loop")
+
     while True:
         watchdog.feed()
 
