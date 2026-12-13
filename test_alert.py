@@ -72,6 +72,35 @@ def test_payload_lower_case():
     )
 
 
+def test_payload_multiple_alerts():
+    """
+    Test multiple alerts delivered in single payload.
+    """
+    alert1_name = "foo"
+    alert2_name = "bar"
+    payload = {
+        "alerts": [
+            {"labels": {"alertname": alert1_name}, "status": "firing"},
+            {"labels": {"alertname": alert2_name}, "status": "firing"},
+        ],
+        "status": "firing",
+    }
+    play_queue = Queue()
+    file1_mp3 = "foo.mp3"
+    file2_mp3 = "foo.mp3"
+    assert handle_grafana_payload(
+        payload,
+        {
+            "alert1": {FILE_PATH: file1_mp3, ALERT_NAME: alert1_name},
+            "alert2": {FILE_PATH: file2_mp3, ALERT_NAME: alert2_name},
+        },
+        QueueWrapper(play_queue, add_queue),
+    )
+    file1, _ = play_queue.get()
+    file2, _ = play_queue.get()
+    assert set([file1, file2]) == set([file1_mp3, file2_mp3])
+
+
 def test_payload_will_play_alert_name():
     """
     Simple test for file successfully enqueued based on alert name.
