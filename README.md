@@ -10,8 +10,10 @@ Simple Python code to handle Grafana alert payloads and play mp3 based on the al
 
 Purpose | Name
 ---|---
-speaker | [Adafruit STEMMA Speaker - Plug and Play Audio Amplifier - JST PH 2mm](https://www.adafruit.com/product/3885)
+speaker | [Adafruit I2S Amplifier BFF Add-On for QT Py](https://www.adafruit.com/product/5770)
 microcontroller | [Adafruit QT Py ESP32-S2 WiFi Dev Board with STEMMA QT](https://www.adafruit.com/product/5325)
+
+[Adafruit STEMMA Speaker - Plug and Play Audio Amplifier - JST PH 2mm](https://www.adafruit.com/product/3885) is also supported.
 
 ### Linux based
 
