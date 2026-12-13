@@ -21,7 +21,7 @@ LOOP_COUNT = "loop_count"
 TIMEOUT = "timeout"
 
 
-class ConfigException(Exception):
+class ConfigError(Exception):
     """
     For passing information about configparser related errors.
     """
@@ -73,7 +73,7 @@ def load_mp3_config(config: Dict, config_file: str) -> Dict:
 
     mp3config_section_name = "mp3match"
     if mp3config_section_name not in config.keys():
-        raise ConfigException(
+        raise ConfigError(
             f"Config file {config_file} does not include "
             f"the {mp3config_section_name} section"
         )
@@ -93,32 +93,30 @@ def load_mp3_config(config: Dict, config_file: str) -> Dict:
                 LOOP_COUNT,
                 TIMEOUT,
             ]:
-                raise ConfigException(
+                raise ConfigError(
                     f"property {prop_name} for the {name} alert definition is not valid"
                 )
 
         if props.get(ALERT_NAME) is None:
-            raise ConfigException(
+            raise ConfigError(
                 f"{ALERT_NAME} is mandatory for the {name} alert definition"
             )
 
         file = props.get(FILE_PATH)
         if file is None:
-            raise ConfigException(
+            raise ConfigError(
                 f"{FILE_PATH} is mandatory for the {name} alert definition"
             )
         logger.debug(f"Checking file '{file}'")
 
         if not file.endswith(mp3suffix):
-            raise ConfigException(f"File '{file}' does not end with {mp3suffix}")
+            raise ConfigError(f"File '{file}' does not end with {mp3suffix}")
 
         try:
             with open(file, "r", encoding="utf-8"):
                 pass
         except OSError as exc:
-            raise ConfigException(
-                f"File '{file}' cannot be opened for reading"
-            ) from exc
+            raise ConfigError(f"File '{file}' cannot be opened for reading") from exc
 
     logger.debug(f"Alert mappings: {dict(config[mp3config_section_name].items())}")
 

@@ -7,7 +7,7 @@ import tempfile
 import pytest
 import tomli
 
-from config import ALERT_NAME, ALERT_VALUE, FILE_PATH, ConfigException
+from config import ALERT_NAME, ALERT_VALUE, FILE_PATH, ConfigError
 from musicalert import load_mp3_config
 
 
@@ -41,7 +41,7 @@ def test_config_load():
 @pytest.mark.parametrize("prop_name", [FILE_PATH, ALERT_NAME])
 def test_config_load_neg(prop_name):
     """
-    Test that config file loading throws ConfigException on missing mandatory properties
+    Test that config file loading throws ConfigError on missing mandatory properties
     """
     config = """
     [global]
@@ -60,5 +60,5 @@ def test_config_load_neg(prop_name):
     with tempfile.NamedTemporaryFile(prefix="Foo ", suffix=".mp3") as tmp:
         config = config.format(TMP_FILE=tmp.name)
         config = tomli.loads(config)
-        with pytest.raises(ConfigException):
+        with pytest.raises(ConfigError):
             load_mp3_config(config, "test")

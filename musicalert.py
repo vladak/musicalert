@@ -21,7 +21,7 @@ import adafruit_minimqtt.adafruit_minimqtt as MQTT
 import tomli
 
 from config import (
-    ConfigException,
+    ConfigError,
     load_hr_config,
     load_log_level,
     load_mp3_config,
@@ -181,7 +181,7 @@ def main():
 
     try:
         mp3match = load_mp3_config(config, args.config)
-    except ConfigException as exc:
+    except ConfigError as exc:
         logger.error(f"Failed to process config file: {exc}")
         sys.exit(1)
 

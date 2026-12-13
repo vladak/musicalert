@@ -42,7 +42,7 @@ except ImportError:
     pass
 
 from config import (
-    ConfigException,
+    ConfigError,
     load_hr_config,
     load_log_level,
     load_mp3_config,
@@ -97,7 +97,7 @@ def blink(pixel: NeoPixel) -> None:
 
 def config_error(synth: Synthesizer, msg, exc: Optional[Exception] = None) -> None:
     """
-    play a sound via synthio and raise ConfigException to perform soft reset
+    play a sound via synthio and raise ConfigError to perform soft reset
     """
     for _ in range(3):
         synth.press(65)
@@ -106,9 +106,9 @@ def config_error(synth: Synthesizer, msg, exc: Optional[Exception] = None) -> No
         time.sleep(0.5)
 
     if exc:
-        raise ConfigException(msg) from exc
+        raise ConfigError(msg) from exc
 
-    raise ConfigException(msg)
+    raise ConfigError(msg)
 
 
 # pylint: disable=too-many-statements,too-many-locals,too-many-branches
@@ -153,7 +153,7 @@ def main():
 
     try:
         mp3match = load_mp3_config(config, config_path)
-    except ConfigException as exc:
+    except ConfigError as exc:
         config_error(synth, "Failed to load mp3 config", exc)
 
     start_hr, end_hr = load_hr_config(config)
