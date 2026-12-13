@@ -46,14 +46,20 @@ topic = "foo/bar"
 # files matching the same alert name but different payload.
 #
 # All the files in this section have to readable.
-"foo.mp3" = { alert_name = "Foo foo" }
-"Bar.mp3" = { alert_name = "Bar bar", alert_value = ".*Bar.*" }
+alert1.file_path = "foo.mp3"
+alert1.alert_name = "Foo foo"
+
+alert2.file_path = "Bar.mp3"
+alert2.alert_name = "Bar bar"
+alert2.alert_value = ".*Bar.*"
 
 # If present, mp3 files will not be played outside of this range.
 [start_end]
 start_hr = 10
 end_hr = 20
 ```
+
+Avoid inline table definitions for alert specifications because the [`toml` CircuitPython library does not support them](https://github.com/elpekenin/circuitpython_toml/issues/21).
 
 If the value of the sound file is a string (like in the case of `foo.mp3` above), the match will be performed solely on alert name and has to be exact.
 If the value is a list (like in the case of `bar.mp3` above), its first item will be exact matched to the alert name and the second item will be treated

@@ -16,7 +16,7 @@ try:
 except ImportError:
     pass
 
-from config import ALERT_NAME, ALERT_VALUE
+from config import ALERT_NAME, ALERT_VALUE, FILE_PATH
 from queue_wrap import QueueWrapper
 
 
@@ -85,8 +85,9 @@ def handle_grafana_alert(
     # It should be possible to speed this up by constructing maps of alert name
     # to file and to value (if any), however for now this is good as not many entries
     # are expected in the configuration.
-    for file, props in mp3match.items():
-        logger.debug(f"Will match '{props}' on alert name and value")
+    for name, props in mp3match.items():
+        logger.debug(f"Will match '{name}:'{props}' on alert name and value")
+        file = props.get(FILE_PATH)
         alert_name_match = props.get(ALERT_NAME)
         value_match = props.get(ALERT_VALUE)
 

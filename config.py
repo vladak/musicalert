@@ -14,6 +14,7 @@ except ImportError:
 
 from logutil import get_log_level
 
+FILE_PATH = "file_path"
 ALERT_NAME = "alert_name"
 ALERT_VALUE = "alert_value"
 
@@ -80,7 +81,24 @@ def load_mp3_config(config: Dict, config_file: str) -> Dict:
     # Of course, this is TOCTOU.
     #
     mp3suffix = ".mp3"
-    for file, props in config[mp3config_section_name].items():
+    for name, props in config[mp3config_section_name].items():
+        # Check all property names are valid.
+        for prop_name in props.keys():
+            if prop_name not in [FILE_PATH, ALERT_NAME, ALERT_VALUE]:
+                raise ConfigException(
+                    f"property {prop_name} for file {file} is not valid"
+                )
+
+        if props.get(ALERT_NAME) is None:
+            raise ConfigException(
+                f"{ALERT_NAME} is mandatory for the {name} alert definition"
+            )
+
+        file = props.get(FILE_PATH)
+        if file is None:
+            raise ConfigException(
+                f"{FILE_PATH} is mandatory for the {name} alert definition"
+            )
         logger.debug(f"Checking file '{file}'")
 
         if not file.endswith(mp3suffix):
@@ -94,14 +112,7 @@ def load_mp3_config(config: Dict, config_file: str) -> Dict:
                 f"File '{file}' cannot be opened for reading"
             ) from exc
 
-        # Check all property names are valid.
-        for prop_name in props.keys():
-            if prop_name not in [ALERT_NAME, ALERT_VALUE]:
-                raise ConfigException(
-                    f"property {prop_name} for file {file} is not valid"
-                )
-
-    logger.debug(f"File mappings: {dict(config[mp3config_section_name].items())}")
+    logger.debug(f"Alert mappings: {dict(config[mp3config_section_name].items())}")
 
     return config[mp3config_section_name]
 
