@@ -162,6 +162,7 @@ card 3: UACDemoV10 [UACDemoV1.0], device 0: USB Audio [USB Audio]
 - [`audioio` module](https://docs.circuitpython.org/en/latest/shared-bindings/audioio/index.html)
 - [QtPy ESP32-S2 guide](https://learn.adafruit.com/adafruit-qt-py-esp32-s2)
 - [Adafruit I2S Amplifier BFF guide](https://learn.adafruit.com/i2s-amplifier-bff/circuitpython)
+- [Audio Synthesis with CircuitPython synthio](https://learn.adafruit.com/audio-synthesis-with-circuitpython-synthio/simple-synthio-examples?embeds=allow)
 
 ## Lessons learned
 
