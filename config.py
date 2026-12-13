@@ -86,7 +86,7 @@ def load_mp3_config(config: Dict, config_file: str) -> Dict:
         for prop_name in props.keys():
             if prop_name not in [FILE_PATH, ALERT_NAME, ALERT_VALUE]:
                 raise ConfigException(
-                    f"property {prop_name} for file {file} is not valid"
+                    f"property {prop_name} for the {name} alert definition is not valid"
                 )
 
         if props.get(ALERT_NAME) is None:
