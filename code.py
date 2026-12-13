@@ -213,14 +213,10 @@ def main():
         except MQTT.MMQTTException:
             mqtt_client.reconnect()
 
-        try:
-            if speaker.playing:
-                # Blink the neopixel while the song keeps playing.
-                blink(pixel)
-                continue
-        except ValueError:
-            # With speaker deinitialized the object is no longer accessible.
-            pass
+        if speaker.playing:
+            # Blink the neopixel while the song keeps playing.
+            blink(pixel)
+            continue
 
         try:
             path = play_queue.popleft()
