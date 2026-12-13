@@ -58,6 +58,17 @@ alert3.file_path = "x.mp3"
 alert3.alert_name = "X y z"
 alert3.loop_count = 3
 
+# Will play the mp3 for 30 seconds max.
+alert4.file_path = "x.mp3"
+alert4.alert_name = "X y z"
+alert4.timeout = 30
+
+# Will play the mp3 four times, each for 42 seconds max.
+alert5.file_path = "x.mp3"
+alert5.alert_name = "X y z"
+alert5.loop_count = 4
+alert5.timeout = 42
+
 # If present, mp3 files will not be played outside of this range.
 [start_end]
 start_hr = 10

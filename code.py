@@ -205,6 +205,9 @@ def main():
 
     logger.debug("Entering main loop")
 
+    play_timeout = None
+    play_time = None
+
     while True:
         watchdog.feed()
 
@@ -214,18 +217,25 @@ def main():
             mqtt_client.reconnect()
 
         if speaker.playing:
+            if play_timeout:
+                now = time.monotonic()
+                if now > play_time + play_timeout:
+                    logger.info(f"Stopping playing after {play_timeout} seconds")
+                    speaker.stop()
+
             # Blink the neopixel while the song keeps playing.
             blink(pixel)
             continue
 
         try:
-            path = play_queue.popleft()
+            path, play_timeout = play_queue.popleft()
         except IndexError:
             continue
 
         # Got a path to handle.
         blink(pixel)
         play_mp3(speaker, path)
+        play_time = time.monotonic()
 
 
 def hard_reset(exception):

@@ -16,7 +16,7 @@ try:
 except ImportError:
     pass
 
-from config import ALERT_NAME, ALERT_VALUE, FILE_PATH, LOOP_COUNT
+from config import ALERT_NAME, ALERT_VALUE, FILE_PATH, LOOP_COUNT, TIMEOUT
 from queue_wrap import QueueWrapper
 
 
@@ -56,16 +56,18 @@ def handle_grafana_payload(
     return queued
 
 
-def add_file(queue_wrapper: QueueWrapper, file: str, count: Optional[int]) -> None:
+def add_file(
+    queue_wrapper: QueueWrapper, file: str, count: Optional[int], timeout: Optional[int]
+) -> None:
     """
-    add given file to the queue. If count is specified, it will add it
+    Add given file to the queue. If count is specified, it will add it
     multiple times, otherwise once.
     """
     if count is None:
         count = 1
 
     for _ in range(count):
-        queue_wrapper.add(file)
+        queue_wrapper.add((file, timeout))
 
 
 def handle_grafana_alert(
@@ -103,17 +105,18 @@ def handle_grafana_alert(
         alert_name_match = props.get(ALERT_NAME)
         value_match = props.get(ALERT_VALUE)
         count = props.get(LOOP_COUNT)
+        timeout = props.get(TIMEOUT)
 
         if alert_name_match == alert_name:
             if value_match is None:
                 logger.debug(f"Will play '{file}' based on alert: {alert}")
-                add_file(queue_wrapper, file, count)
+                add_file(queue_wrapper, file, count, timeout)
                 return True
 
             alert_value = alert.get("valueString")
             if alert_value and re.match(value_match, alert_value):
                 logger.debug(f"Will play '{file}' based on alert: {alert}")
-                add_file(queue_wrapper, file, count)
+                add_file(queue_wrapper, file, count, timeout)
                 return True
 
     logger.info(

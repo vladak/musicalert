@@ -55,7 +55,7 @@ class LogLevelAction(argparse.Action):
             raise ValueError(f"invalid log level '{values}'")
 
 
-def play_mp3(play_queue: Queue, timeout: int = 30, mpg123: str = "mpg123"):
+def play_mp3(play_queue: Queue, mpg123: str = "mpg123"):
     """
     Worker to play files in the play_queue via mpg123.
     """
@@ -63,13 +63,16 @@ def play_mp3(play_queue: Queue, timeout: int = 30, mpg123: str = "mpg123"):
     logger = logging.getLogger("")
 
     while True:
-        path = play_queue.get()
+        path, timeout = play_queue.get()
         logger.debug(f"Working on '{path}'")
 
         if not os.path.exists(path):
             raise OSError(f"file '{path}' does not exist")
 
-        logger.info(f"Playing '{path}'")
+        duration_str = ""
+        if timeout is not None:
+            duration_str = f" for {timeout} seconds"
+        logger.info(f"Playing '{path}{duration_str}'")
         with subprocess.Popen([mpg123, "-q", path]) as proc:
             try:
                 _, _ = proc.communicate(timeout=timeout)
@@ -202,7 +205,7 @@ def main():
     play_queue = Queue()
 
     threading.Thread(
-        target=play_mp3, args=(play_queue, args.timeout, args.mpg123), daemon=True
+        target=play_mp3, args=(play_queue, args.mpg123), daemon=True
     ).start()
 
     user_data = UserData(

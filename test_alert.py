@@ -8,7 +8,7 @@ from queue import Queue
 
 import pytest
 
-from config import ALERT_NAME, ALERT_VALUE, FILE_PATH, LOOP_COUNT
+from config import ALERT_NAME, ALERT_VALUE, FILE_PATH, LOOP_COUNT, TIMEOUT
 from grafana_alert import (
     GrafanaPayloadException,
     handle_grafana_payload,
@@ -88,12 +88,12 @@ def test_payload_will_play_alert_name():
         {"alert1": {FILE_PATH: file_mp3, ALERT_NAME: alert_name}},
         QueueWrapper(play_queue, add_queue),
     )
-    assert play_queue.get() == file_mp3
+    assert play_queue.get() == (file_mp3, None)
 
 
 def test_payload_will_play_loop_count():
     """
-    Simple test for file successfully enqueued based on alert name.
+    Simple test for file successfully enqueued based on alert name with loop count.
     """
     alert_name = "foo"
     payload = {
@@ -115,7 +115,27 @@ def test_payload_will_play_loop_count():
         QueueWrapper(play_queue, add_queue),
     )
     for _ in range(loop_count):
-        assert play_queue.get() == file_mp3
+        assert play_queue.get() == (file_mp3, None)
+
+
+def test_payload_will_play_timeout():
+    """
+    Simple test for file successfully enqueued based on alert name with timeout.
+    """
+    alert_name = "foo"
+    payload = {
+        "alerts": [{"labels": {"alertname": alert_name}, "status": "firing"}],
+        "status": "firing",
+    }
+    play_queue = Queue()
+    file_mp3 = "foo.mp3"
+    timeout = 42
+    assert handle_grafana_payload(
+        payload,
+        {"alert1": {FILE_PATH: file_mp3, ALERT_NAME: alert_name, TIMEOUT: timeout}},
+        QueueWrapper(play_queue, add_queue),
+    )
+    assert play_queue.get() == (file_mp3, timeout)
 
 
 def test_payload_will_play_value():
@@ -140,7 +160,7 @@ def test_payload_will_play_value():
         {"alert1": {FILE_PATH: file_mp3, ALERT_NAME: alert_name, ALERT_VALUE: "bar"}},
         QueueWrapper(play_queue, add_queue),
     )
-    assert play_queue.get() == file_mp3
+    assert play_queue.get() == (file_mp3, None)
 
 
 def test_payload_will_play_value_regexp():
@@ -171,7 +191,7 @@ def test_payload_will_play_value_regexp():
         },
         QueueWrapper(play_queue, add_queue),
     )
-    assert play_queue.get() == file_mp3
+    assert play_queue.get() == (file_mp3, None)
 
 
 def test_payload_will_play_value_negative():
