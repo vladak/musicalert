@@ -163,6 +163,8 @@ card 3: UACDemoV10 [UACDemoV1.0], device 0: USB Audio [USB Audio]
 - [QtPy ESP32-S2 guide](https://learn.adafruit.com/adafruit-qt-py-esp32-s2)
 - [Adafruit I2S Amplifier BFF guide](https://learn.adafruit.com/i2s-amplifier-bff/circuitpython)
 - [Audio Synthesis with CircuitPython synthio](https://learn.adafruit.com/audio-synthesis-with-circuitpython-synthio/simple-synthio-examples?embeds=allow)
+- [how to cut/break female headers to size](https://www.youtube.com/watch?v=qDG3VFSMSPQ)
+  - basically pull the pin at the point of the break (+1 to the number of pins), then make a groove from both sides with craft knife, break and trim the excess with thin pliers
 
 ## Lessons learned
 
