@@ -202,13 +202,6 @@ def main():
     # the cycle below can play mp3 streams.
     #
     speaker.stop()
-    #
-    # Deinitialize the speaker to reduce the white noise.
-    # It will be initialized only for playing. Technically the stop()
-    # above is not needed, however let's leave it there in case the deinit()
-    # ever goes away.
-    #
-    speaker.deinit()
 
     logger.debug("Entering main loop")
 
@@ -229,8 +222,6 @@ def main():
             # With speaker deinitialized the object is no longer accessible.
             pass
 
-        speaker.deinit()
-
         try:
             path = play_queue.popleft()
         except IndexError:
@@ -238,7 +229,6 @@ def main():
 
         # Got a path to handle.
         blink(pixel)
-        speaker = audioio.AudioOut(board.A0)  # pylint: disable=no-member
         play_mp3(speaker, path)
 
 
