@@ -53,6 +53,11 @@ alert2.file_path = "Bar.mp3"
 alert2.alert_name = "Bar bar"
 alert2.alert_value = ".*Bar.*"
 
+# Will play the mp3 three times.
+alert3.file_path = "x.mp3"
+alert3.alert_name = "X y z"
+alert3.loop_count = 3
+
 # If present, mp3 files will not be played outside of this range.
 [start_end]
 start_hr = 10

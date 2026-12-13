@@ -12,11 +12,11 @@ except ImportError:
 import re
 
 try:
-    from typing import Dict
+    from typing import Dict, Optional
 except ImportError:
     pass
 
-from config import ALERT_NAME, ALERT_VALUE, FILE_PATH
+from config import ALERT_NAME, ALERT_VALUE, FILE_PATH, LOOP_COUNT
 from queue_wrap import QueueWrapper
 
 
@@ -56,6 +56,18 @@ def handle_grafana_payload(
     return queued
 
 
+def add_file(queue_wrapper: QueueWrapper, file: str, count: Optional[int]) -> None:
+    """
+    add given file to the queue. If count is specified, it will add it
+    multiple times, otherwise once.
+    """
+    if count is None:
+        count = 1
+
+    for _ in range(count):
+        queue_wrapper.add(file)
+
+
 def handle_grafana_alert(
     alert: Dict, mp3match: Dict, queue_wrapper: QueueWrapper
 ) -> bool:
@@ -90,17 +102,18 @@ def handle_grafana_alert(
         file = props.get(FILE_PATH)
         alert_name_match = props.get(ALERT_NAME)
         value_match = props.get(ALERT_VALUE)
+        count = props.get(LOOP_COUNT)
 
         if alert_name_match == alert_name:
             if value_match is None:
                 logger.debug(f"Will play '{file}' based on alert: {alert}")
-                queue_wrapper.add(file)
+                add_file(queue_wrapper, file, count)
                 return True
 
             alert_value = alert.get("valueString")
             if alert_value and re.match(value_match, alert_value):
                 logger.debug(f"Will play '{file}' based on alert: {alert}")
-                queue_wrapper.add(file)
+                add_file(queue_wrapper, file, count)
                 return True
 
     logger.info(

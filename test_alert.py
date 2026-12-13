@@ -8,7 +8,7 @@ from queue import Queue
 
 import pytest
 
-from config import ALERT_NAME, ALERT_VALUE, FILE_PATH
+from config import ALERT_NAME, ALERT_VALUE, FILE_PATH, LOOP_COUNT
 from grafana_alert import (
     GrafanaPayloadException,
     handle_grafana_payload,
@@ -89,6 +89,33 @@ def test_payload_will_play_alert_name():
         QueueWrapper(play_queue, add_queue),
     )
     assert play_queue.get() == file_mp3
+
+
+def test_payload_will_play_loop_count():
+    """
+    Simple test for file successfully enqueued based on alert name.
+    """
+    alert_name = "foo"
+    payload = {
+        "alerts": [{"labels": {"alertname": alert_name}, "status": "firing"}],
+        "status": "firing",
+    }
+    play_queue = Queue()
+    file_mp3 = "foo.mp3"
+    loop_count = 3
+    assert handle_grafana_payload(
+        payload,
+        {
+            "alert1": {
+                FILE_PATH: file_mp3,
+                ALERT_NAME: alert_name,
+                LOOP_COUNT: loop_count,
+            }
+        },
+        QueueWrapper(play_queue, add_queue),
+    )
+    for _ in range(loop_count):
+        assert play_queue.get() == file_mp3
 
 
 def test_payload_will_play_value():

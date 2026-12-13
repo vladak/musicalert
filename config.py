@@ -17,6 +17,7 @@ from logutil import get_log_level
 FILE_PATH = "file_path"
 ALERT_NAME = "alert_name"
 ALERT_VALUE = "alert_value"
+LOOP_COUNT = "loop_count"
 
 
 class ConfigException(Exception):
@@ -84,7 +85,7 @@ def load_mp3_config(config: Dict, config_file: str) -> Dict:
     for name, props in config[mp3config_section_name].items():
         # Check all property names are valid.
         for prop_name in props.keys():
-            if prop_name not in [FILE_PATH, ALERT_NAME, ALERT_VALUE]:
+            if prop_name not in [FILE_PATH, ALERT_NAME, ALERT_VALUE, LOOP_COUNT]:
                 raise ConfigException(
                     f"property {prop_name} for the {name} alert definition is not valid"
                 )
