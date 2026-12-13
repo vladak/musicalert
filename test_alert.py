@@ -4,18 +4,16 @@ test alert handling
 
 import datetime
 import json
-import tempfile
 from queue import Queue
 
 import pytest
-import tomli
 
+from config import ALERT_NAME, ALERT_VALUE
 from grafana_alert import (
     GrafanaPayloadException,
     handle_grafana_payload,
 )
 from handling import do_not_disturb
-from musicalert import load_mp3_config
 from queue_wrap import QueueWrapper
 
 
@@ -36,7 +34,9 @@ def test_payload_no_alert_name_match():
         "status": "firing",
     }
     assert not handle_grafana_payload(
-        payload, {"foo.mp3": alert_name + "bar"}, QueueWrapper(Queue(), add_queue)
+        payload,
+        {"foo.mp3": {ALERT_NAME: alert_name + "bar"}},
+        QueueWrapper(Queue(), add_queue),
     )
 
 
@@ -50,7 +50,7 @@ def test_payload_no_state_match():
         "status": "firing",
     }
     assert not handle_grafana_payload(
-        payload, {"foo.mp3": alert_name}, QueueWrapper(Queue(), add_queue)
+        payload, {"foo.mp3": {ALERT_NAME: alert_name}}, QueueWrapper(Queue(), add_queue)
     )
 
 
@@ -64,7 +64,7 @@ def test_payload_lower_case():
         "status": "firing",
     }
     assert not handle_grafana_payload(
-        payload, {"foo.mp3": alert_name}, QueueWrapper(Queue(), add_queue)
+        payload, {"foo.mp3": {ALERT_NAME: alert_name}}, QueueWrapper(Queue(), add_queue)
     )
 
 
@@ -80,7 +80,9 @@ def test_payload_will_play_alert_name():
     play_queue = Queue()
     file_mp3 = "foo.mp3"
     assert handle_grafana_payload(
-        payload, {file_mp3: alert_name}, QueueWrapper(play_queue, add_queue)
+        payload,
+        {file_mp3: {ALERT_NAME: alert_name}},
+        QueueWrapper(play_queue, add_queue),
     )
     assert play_queue.get() == file_mp3
 
@@ -103,7 +105,9 @@ def test_payload_will_play_value():
     play_queue = Queue()
     file_mp3 = "foo.mp3"
     assert handle_grafana_payload(
-        payload, {file_mp3: [alert_name, "bar"]}, QueueWrapper(play_queue, add_queue)
+        payload,
+        {file_mp3: {ALERT_NAME: alert_name, ALERT_VALUE: "bar"}},
+        QueueWrapper(play_queue, add_queue),
     )
     assert play_queue.get() == file_mp3
 
@@ -127,7 +131,7 @@ def test_payload_will_play_value_regexp():
     file_mp3 = "foo.mp3"
     assert handle_grafana_payload(
         payload,
-        {file_mp3: [alert_name, ".*bar.*"]},
+        {file_mp3: {ALERT_NAME: alert_name, ALERT_VALUE: ".*bar.*"}},
         QueueWrapper(play_queue, add_queue),
     )
     assert play_queue.get() == file_mp3
@@ -151,7 +155,9 @@ def test_payload_will_play_value_negative():
     play_queue = Queue()
     file_mp3 = "foo.mp3"
     assert not handle_grafana_payload(
-        payload, {file_mp3: [alert_name, "bar"]}, QueueWrapper(play_queue, add_queue)
+        payload,
+        {file_mp3: {ALERT_NAME: alert_name, ALERT_VALUE: "bar"}},
+        QueueWrapper(play_queue, add_queue),
     )
     assert play_queue.empty()
 
@@ -163,7 +169,9 @@ def test_payload_with_exception():
     payload = {"foo": "bar"}
     with pytest.raises(GrafanaPayloadException):
         handle_grafana_payload(
-            payload, {"foo.mp3": "alert_name"}, QueueWrapper(Queue(), add_queue)
+            payload,
+            {"foo.mp3": {ALERT_NAME: "alert_name"}},
+            QueueWrapper(Queue(), add_queue),
         )
 
 
@@ -177,7 +185,9 @@ def test_grafana_payload():
         payload = json.loads(data)
 
     handle_grafana_payload(
-        payload, {"foo.mp3": "alert_name"}, QueueWrapper(Queue(), add_queue)
+        payload,
+        {"foo.mp3": {ALERT_NAME: "alert_name"}},
+        QueueWrapper(Queue(), add_queue),
     )
 
 

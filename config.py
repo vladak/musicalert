@@ -14,6 +14,9 @@ except ImportError:
 
 from logutil import get_log_level
 
+ALERT_NAME = "alert_name"
+ALERT_VALUE = "alert_value"
+
 
 class ConfigException(Exception):
     """
@@ -77,7 +80,7 @@ def load_mp3_config(config: Dict, config_file: str) -> Dict:
     # Of course, this is TOCTOU.
     #
     mp3suffix = ".mp3"
-    for file, _ in config[mp3config_section_name].items():
+    for file, props in config[mp3config_section_name].items():
         logger.debug(f"Checking file '{file}'")
 
         if not file.endswith(mp3suffix):
@@ -90,6 +93,13 @@ def load_mp3_config(config: Dict, config_file: str) -> Dict:
             raise ConfigException(
                 f"File '{file}' cannot be opened for reading"
             ) from exc
+
+        # Check all property names are valid.
+        for prop_name in props.keys():
+            if prop_name not in [ALERT_NAME, ALERT_VALUE]:
+                raise ConfigException(
+                    f"property {prop_name} for file {file} is not valid"
+                )
 
     logger.debug(f"File mappings: {dict(config[mp3config_section_name].items())}")
 

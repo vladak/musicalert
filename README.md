@@ -43,11 +43,11 @@ topic = "foo/bar"
 # the value is either a string to exact match the alert name
 # or a list to exact match the alert name and regexp match the
 # 'valueString' value in the alert. This is handy to have different
-# files matching the same alert name but different payload. 
+# files matching the same alert name but different payload.
 #
 # All the files in this section have to readable.
-"foo.mp3" = "Foo foo"
-"Bar.mp3" = ["Bar bar", ".*Bar.*"] 
+"foo.mp3" = { alert_name = "Foo foo" }
+"Bar.mp3" = { alert_name = "Bar bar", alert_value = ".*Bar.*" }
 
 # If present, mp3 files will not be played outside of this range.
 [start_end]

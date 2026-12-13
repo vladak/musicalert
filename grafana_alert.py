@@ -8,6 +8,7 @@ try:
     import logging
 except ImportError:
     import adafruit_logging as logging  # type: ignore
+
 import re
 
 try:
@@ -15,6 +16,7 @@ try:
 except ImportError:
     pass
 
+from config import ALERT_NAME, ALERT_VALUE
 from queue_wrap import QueueWrapper
 
 
@@ -83,15 +85,10 @@ def handle_grafana_alert(
     # It should be possible to speed this up by constructing maps of alert name
     # to file and to value (if any), however for now this is good as not many entries
     # are expected in the configuration.
-    for file, params in mp3match.items():
-        if isinstance(params, list):
-            logger.debug(f"Will match '{params}' on alert name and value")
-            alert_name_match = params[0]
-            value_match = params[1]
-        else:
-            logger.debug(f"Will match '{params}' on alert name")
-            alert_name_match = params
-            value_match = None
+    for file, props in mp3match.items():
+        logger.debug(f"Will match '{props}' on alert name and value")
+        alert_name_match = props.get(ALERT_NAME)
+        value_match = props.get(ALERT_VALUE)
 
         if alert_name_match == alert_name:
             if value_match is None:
