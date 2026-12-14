@@ -9,6 +9,8 @@ import traceback
 
 import adafruit_logging as logging
 import adafruit_minimqtt.adafruit_minimqtt as MQTT
+
+# pylint: disable=import-error
 import audiobusio  # type: ignore
 
 # pylint: disable=import-error
@@ -125,8 +127,11 @@ def main():
     try:
         # for Adafruit I2S amplifier BFF
         speaker = audiobusio.I2SOut(
-            board.A2, board.A1, board.A0
-        )  # pylint: disable=no-member
+            # pylint: disable=no-member
+            board.A2,
+            board.A1,
+            board.A0,
+        )
     except Exception:
         # for Adafruit STEMMA speaker
         speaker = audioio.AudioOut(board.A0)  # pylint: disable=no-member
