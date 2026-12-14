@@ -17,6 +17,7 @@ microcontroller | [Adafruit QT Py ESP32-S2 WiFi Dev Board with STEMMA QT](https:
 
 Purpose | Name
 ---|---
+computer | Raspberry Pi
 speaker | [Adafruit USB speaker](https://www.adafruit.com/product/3369)
 
 ## Configuration
