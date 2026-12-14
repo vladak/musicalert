@@ -96,8 +96,8 @@ def test_payload_multiple_alerts():
         },
         QueueWrapper(play_queue, add_queue),
     )
-    file1, _ = play_queue.get()
-    file2, _ = play_queue.get()
+    file1, _ = play_queue.get(timeout=1)
+    file2, _ = play_queue.get(timeout=1)
     assert set([file1, file2]) == set([file1_mp3, file2_mp3])
 
 
@@ -117,7 +117,7 @@ def test_payload_will_play_alert_name():
         {"alert1": {FILE_PATH: file_mp3, ALERT_NAME: alert_name}},
         QueueWrapper(play_queue, add_queue),
     )
-    assert play_queue.get() == (file_mp3, None)
+    assert play_queue.get(timeout=1) == (file_mp3, None)
 
 
 def test_payload_will_play_loop_count():
@@ -144,7 +144,7 @@ def test_payload_will_play_loop_count():
         QueueWrapper(play_queue, add_queue),
     )
     for _ in range(loop_count):
-        assert play_queue.get() == (file_mp3, None)
+        assert play_queue.get(timeout=1) == (file_mp3, None)
 
 
 def test_payload_will_play_timeout():
@@ -164,7 +164,7 @@ def test_payload_will_play_timeout():
         {"alert1": {FILE_PATH: file_mp3, ALERT_NAME: alert_name, TIMEOUT: timeout}},
         QueueWrapper(play_queue, add_queue),
     )
-    assert play_queue.get() == (file_mp3, timeout)
+    assert play_queue.get(timeout=1) == (file_mp3, timeout)
 
 
 def test_payload_will_play_value():
@@ -189,7 +189,7 @@ def test_payload_will_play_value():
         {"alert1": {FILE_PATH: file_mp3, ALERT_NAME: alert_name, ALERT_VALUE: "bar"}},
         QueueWrapper(play_queue, add_queue),
     )
-    assert play_queue.get() == (file_mp3, None)
+    assert play_queue.get(timeout=1) == (file_mp3, None)
 
 
 def test_payload_will_play_value_regexp():
@@ -220,7 +220,7 @@ def test_payload_will_play_value_regexp():
         },
         QueueWrapper(play_queue, add_queue),
     )
-    assert play_queue.get() == (file_mp3, None)
+    assert play_queue.get(timeout=1) == (file_mp3, None)
 
 
 def test_payload_will_play_value_negative():
