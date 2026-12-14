@@ -14,9 +14,6 @@ import adafruit_minimqtt.adafruit_minimqtt as MQTT
 import audiobusio  # type: ignore
 
 # pylint: disable=import-error
-import audioio  # type: ignore
-
-# pylint: disable=import-error
 import audiomp3  # type: ignore
 import board
 import microcontroller
@@ -124,17 +121,13 @@ def main():
 
     logger.info("Running")
 
-    try:
-        # for Adafruit I2S amplifier BFF
-        speaker = audiobusio.I2SOut(
-            # pylint: disable=no-member
-            board.A2,
-            board.A1,
-            board.A0,
-        )
-    except Exception:
-        # for Adafruit STEMMA speaker
-        speaker = audioio.AudioOut(board.A0)  # pylint: disable=no-member
+    # for Adafruit I2S amplifier BFF
+    speaker = audiobusio.I2SOut(
+        # pylint: disable=no-member
+        board.A2,
+        board.A1,
+        board.A0,
+    )
 
     # Setup sounds early so that configuration errors make a sound.
     synth = Synthesizer(sample_rate=44100)
