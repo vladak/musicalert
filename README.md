@@ -38,6 +38,10 @@ password = "changeme"
 broker = "example.com"
 port = 1883
 topic = "foo/bar"
+# optional - will publish log messages to MQTT topic
+log_topic = "xxx/bar"
+# optional - will publish a message to MQTT topic every minute
+beacon_topic = "y/bar"
 
 [mp3match]
 # Rules to match mp3 files to play. The key is the file name,

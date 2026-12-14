@@ -165,7 +165,7 @@ def main():
     if start_hr is not None and end_hr is not None:
         logger.debug(f"Using range: [{start_hr}, {end_hr}] hours")
 
-    broker, port, topic, log_topic = load_mqtt_config(config)
+    broker, port, topic, log_topic, beacon_topic = load_mqtt_config(config)
     if broker is None or port is None or topic is None:
         config_error(synth, "Missing MQTT config")
     logger.info(f"Using MQTT broker {broker}:{port} with topic '{topic}'")
@@ -212,9 +212,18 @@ def main():
 
     play_timeout = None
     play_time = None
+    publish_time = 0
+    publish_timeout = 60
 
     while True:
         watchdog.feed()
+
+        if beacon_topic:
+            now = time.monotonic()
+            if now > publish_time + publish_timeout:
+                logger.debug(f"Publishing a liveness beacon to {beacon_topic}")
+                mqtt_client.publish(beacon_topic, "alive")
+                publish_time = now
 
         try:
             mqtt_client.loop(0.1)
