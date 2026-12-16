@@ -6,3 +6,4 @@ toml
 pytest
 adafruit-circuitpython-typing
 adafruit-circuitpython-datetime
+neopixel
