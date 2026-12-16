@@ -36,7 +36,7 @@ Printed on Prusa MK4S and Prusa Core One, slicing done in PrusaSlicer.
 
 First print of the speaker mount was done on Prusa MINI with 0.6 nozzle. The holes are supposed to have 2.2 mm diameter, however the print with PLA had only ~1 mm.
 
-When slicing, the diffeence between using 0.4 and 0.6 nozzle is apparent:
+When slicing, the difference between using 0.4 and 0.6 nozzle is apparent:
 
 <img src="speaker-slice-0.4_nozzle.png">
 
