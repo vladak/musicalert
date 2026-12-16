@@ -34,7 +34,12 @@ Printed on Prusa MK4S and Prusa Core One, slicing done in PrusaSlicer.
 
 ### Printing
 
-First print of the speaker mount was done on Prusa MINI with 0.6 nozzle. The holes are supposed to have 2.2 mm diameter, however the print with PLA had only ~1 mm.
+#### Speaker mount
+
+The speaker mount is designed to have the same dimensions as the base of the [Adafruit STEMMA Speaker](https://www.adafruit.com/product/3885),
+with a bit of a step so that the speaker actually touches the top lid, for the vibrations caused by the speaker to resonate more.
+
+The first print of the speaker mount was done on Prusa MINI with 0.6 nozzle. The holes are supposed to have 2.2 mm diameter, however the print with PLA had only ~1 mm.
 
 When slicing, the difference between using 0.4 and 0.6 nozzle is apparent even when slicing for Prusa CORE One:
 
