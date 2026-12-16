@@ -38,7 +38,7 @@ First print of the speaker mount was done on Prusa MINI with 0.6 nozzle. The hol
 
 When slicing, the diffeence between using 0.4 and 0.6 nozzle is apparent:
 
-<img src="speaker-slice-0.4_nozzle.jpg">
+<img src="speaker-slice-0.4_nozzle.png">
 
-<img src="speaker-slice-0.6_nozzle.jpg">
+<img src="speaker-slice-0.6_nozzle.png">
 
