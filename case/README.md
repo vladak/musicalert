@@ -53,3 +53,5 @@ Another idea would be to decrease the number of perimeters from 2 to 1. With tha
 <img src="speaker-mount-1w-1st.png">
 
 <img src="speaker-mount-1w-2nd.png">
+
+However this happens also when the hole is not so close to the edge.
