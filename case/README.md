@@ -40,6 +40,7 @@ The speaker mount is designed to have the same dimensions as the base of the [Ad
 with a bit of a step so that the speaker actually touches the top lid, for the vibrations caused by the speaker to resonate more.
 
 The first print of the speaker mount was done on Prusa MINI with 0.6 nozzle. The holes are supposed to have 2.2 mm diameter, however the print with PLA had only ~1 mm.
+It seems the holes being so close to the edge hit some sort of limit.
 
 When slicing, the difference between using 0.4 and 0.6 nozzle is apparent even when slicing for Prusa CORE One:
 
@@ -47,3 +48,4 @@ When slicing, the difference between using 0.4 and 0.6 nozzle is apparent even w
 
 <img src="speaker-slice-0.6_nozzle.png">
 
+Another idea would be to decrease the number of perimeters from 2 to 1.
