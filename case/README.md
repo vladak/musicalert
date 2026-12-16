@@ -48,4 +48,8 @@ When slicing, the difference between using 0.4 and 0.6 nozzle is apparent even w
 
 <img src="speaker-slice-0.6_nozzle.png">
 
-Another idea would be to decrease the number of perimeters from 2 to 1.
+Another idea would be to decrease the number of perimeters from 2 to 1. With that property it is evident when going from 1st layer to 2nd layer the diameter of the hole got smaller to make way for the infill:
+
+<img src="speaker-mount-1w-1st.png">
+
+<img src="speaker-mount-1w-2nd.png">
