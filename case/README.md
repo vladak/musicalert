@@ -56,3 +56,5 @@ Another idea would be to decrease the number of perimeters from 2 to 1. With tha
 <img src="speaker-mount-1w-2nd.png">
 
 However this happens also when the hole is not so close to the edge.
+
+In the end I increased the diameter of the hole in the design from 2.2 mm to 3 mm.
