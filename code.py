@@ -34,6 +34,7 @@ from neopixel import NeoPixel  # type: ignore
 from synthio import Synthesizer  # type: ignore
 from watchdog import WatchDogMode, WatchDogTimeout  # type: ignore
 
+from mqtt import mqtt_publish_robust
 from mqtt_handler import MQTTHandler
 
 try:
@@ -222,7 +223,7 @@ def main():
             now = time.monotonic()
             if now > beacon_publish_time + beacon_publish_timeout:
                 logger.debug(f"Publishing a liveness beacon to {beacon_topic}")
-                mqtt_client.publish(beacon_topic, "alive")
+                mqtt_publish_robust(mqtt_client, beacon_topic, "alive")
                 beacon_publish_time = now
 
         try:
