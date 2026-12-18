@@ -34,7 +34,7 @@ from neopixel import NeoPixel  # type: ignore
 from synthio import Synthesizer  # type: ignore
 from watchdog import WatchDogMode, WatchDogTimeout  # type: ignore
 
-from mqtt import mqtt_publish_robust
+from mqtt import mqtt_publish_robust, mqtt_setup
 from mqtt_handler import MQTTHandler
 
 try:
@@ -51,7 +51,6 @@ from config import (
     load_wifi_config,
 )
 from handling import UserData, on_message
-from mqtt import mqtt_setup
 from queue_wrap import QueueWrapper
 
 
