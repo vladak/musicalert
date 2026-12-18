@@ -212,18 +212,18 @@ def main():
 
     play_timeout = None
     play_time = None
-    publish_time = 0
-    publish_timeout = 60
+    beacon_publish_time = 0
+    beacon_publish_timeout = 60
 
     while True:
         watchdog.feed()
 
         if beacon_topic:
             now = time.monotonic()
-            if now > publish_time + publish_timeout:
+            if now > beacon_publish_time + beacon_publish_timeout:
                 logger.debug(f"Publishing a liveness beacon to {beacon_topic}")
                 mqtt_client.publish(beacon_topic, "alive")
-                publish_time = now
+                beacon_publish_time = now
 
         try:
             mqtt_client.loop(0.1)
