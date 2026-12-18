@@ -236,6 +236,9 @@ def main():
                 speaker.stop()
             else:
                 # Blink the neopixel while the sound keeps playing.
+                # This is synchronous, so it assumes that the blink() does not
+                # take too long (seconds), otherwise the play timeout would be
+                # pretty imprecise.
                 blink(pixel)
                 continue
 
