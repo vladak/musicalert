@@ -55,6 +55,9 @@ Another idea would be to decrease the number of perimeters from 2 to 1. With tha
 
 <img src="speaker-mount-1w-2nd.png">
 
-However this happens also when the hole is not so close to the edge.
+However this happens also when the hole is not so close to the edge. Further, printing with 0.4 nozzle did not help.
+Here are the results of 0.4 (green) and 0.6 (turquoise) prints done on Prusa MINI:
+
+<img src="speaker_mount-0.4-vs-0.6.jpg">
 
 In the end I increased the diameter of the hole in the design from 2.2 mm to 3 mm.
