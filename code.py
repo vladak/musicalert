@@ -231,15 +231,13 @@ def main():
             mqtt_client.reconnect()
 
         if speaker.playing:
-            if play_timeout:
-                now = time.monotonic()
-                if now > play_time + play_timeout:
-                    logger.info(f"Stopping playing after {play_timeout} seconds")
-                    speaker.stop()
-
-            # Blink the neopixel while the song keeps playing.
-            blink(pixel)
-            continue
+            if play_timeout and time.monotonic() > play_time + play_timeout:
+                logger.info(f"Stopping playing after {play_timeout} seconds")
+                speaker.stop()
+            else:
+                # Blink the neopixel while the sound keeps playing.
+                blink(pixel)
+                continue
 
         try:
             path, play_timeout = play_queue.popleft()
