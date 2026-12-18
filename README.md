@@ -157,6 +157,13 @@ card 3: UACDemoV10 [UACDemoV1.0], device 0: USB Audio [USB Audio]
   systemctl status musicalert
 ```
 
+### Grafana setup
+
+There has to be a MQTT notification contact that will send the alerts to the topic in the configuration.
+
+Also, if using the liveness beacon, setup an alert rule to check the message is being sent regularly.
+Obviously the notification for that has to be something other than MQTT.
+
 ## Links
 
 - [MQTT notifications in Grafana](https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/integrations/configure-mqtt/#default-json-payload)
