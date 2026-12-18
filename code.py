@@ -89,8 +89,8 @@ def blink(pixel: NeoPixel) -> None:
     logger = logging.getLogger("")
 
     logger.debug("Blinking neopixel")
-    pixel.brightness = 1
     pixel.fill((255, 0, 0))
+    pixel.brightness = 1
     time.sleep(0.5)
     pixel.brightness = 0
 
