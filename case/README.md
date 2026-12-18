@@ -60,4 +60,6 @@ Here are the results of 0.4 (green) and 0.6 (turquoise) prints done on Prusa MIN
 
 <img src="speaker_mount-0.4-vs-0.6.jpg">
 
+This also disproved my hypothesis about the reduced diameter being caused by the holes being too close to the edge.
+
 In the end I increased the diameter of the hole in the design from 2.2 mm to 3 mm.
