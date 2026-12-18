@@ -1,5 +1,7 @@
 
-This is a remix of the [Qt Py Snap Fit Case](https://learn.adafruit.com/qt-py-snap-fit-case/overview)
+This is a remix of the [Qt Py Snap Fit Case](https://learn.adafruit.com/qt-py-snap-fit-case/overview) for housing the QtPy + I2S audio BFF + oval speaker.
+
+<img src="fusion-model.png">
 
 It is slightly longer and taller, designed to hold QtPy with the BFF.
 
