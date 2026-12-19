@@ -186,3 +186,4 @@ Obviously the notification for that has to be something other than MQTT.
   - [EAFP](https://docs.python.org/3/glossary.html#term-EAFP) vs. [LBYL](https://docs.python.org/3/glossary.html#term-LBYL)
 - [Adafruit STEMMA Speaker - Plug and Play Audio Amplifier - JST PH 2mm](https://www.adafruit.com/product/3885) connected to QtPy's A0 pin tends to get quite noisy (emitting a screeching/scratching noises every couple of seconds) even though the code just spins in the loop. Whether this is due to the RTOS inner workings or power noise is unclear.
 - using breadboard when soldering headers to the PCBs to keep the stuff straight is a nice idea, however assumes the pins are inserted into the right holes in the breadboard.
+  - also, soldering the headers for the BFF while already attached to the QtPy pins makes it indeed "forever" as the plastic likely melted
