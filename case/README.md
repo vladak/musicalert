@@ -4,6 +4,7 @@ This is a remix of the [Qt Py Snap Fit Case](https://learn.adafruit.com/qt-py-sn
 <img src="fusion-model.png">
 
 It is slightly longer and taller, designed to hold QtPy with the audio BFF. The speaker cable is very short (~2 cm) so the tolerances are quite strict.
+There is no snap fit - instead the holder is present on both bottom and top lid. There, the soldering has to be taken into account as it overlaps with the round corners of the holder.
 
 ## Print parameters
 
